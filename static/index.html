@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AK820 Studio — AJAZZ AK820 Pro</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="2" y="5" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"/>
+            <rect x="5" y="9" width="4" height="3" rx="0.8" fill="currentColor"/>
+            <rect x="10.5" y="9" width="4" height="3" rx="0.8" fill="currentColor"/>
+            <rect x="16" y="9" width="3" height="3" rx="0.8" fill="currentColor"/>
+            <rect x="20.5" y="9" width="2.5" height="6" rx="0.8" fill="#00E5FF"/>
+            <rect x="5" y="14" width="14" height="3" rx="0.8" fill="currentColor" opacity="0.7"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AK820 Studio</h1>
+          <span class="subtitle">AJAZZ AK820 Pro • Controllo RGB &amp; Schermino TFT</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="conn-pill" class="status-pill status-loading">
+          <span class="dot"></span>
+          <span id="conn-text">Ricerca tastiera...</span>
+        </div>
+        <div id="batt-pill" class="status-pill status-batt hidden">
+          <span id="batt-text">🔋 --%</span>
+        </div>
+        <button id="btn-quick-clock" class="btn btn-ghost" title="Sincronizza ora e data del PC sullo schermino">
+          🕒 Sincronizza Ora
+        </button>
+        <button id="btn-refresh" class="btn btn-icon" title="Ricerca dispositivo">↻</button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="main-layout">
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar">
+        <button class="nav-item active" data-tab="rgb">
+          <span class="nav-icon">✨</span>
+          <span>Effetti RGB</span>
+        </button>
+        <button class="nav-item" data-tab="perkey">
+          <span class="nav-icon">🎨</span>
+          <span>Tasto per Tasto</span>
+        </button>
+        <button class="nav-item" data-tab="screen">
+          <span class="nav-icon">📺</span>
+          <span>Schermino TFT</span>
+        </button>
+        <button class="nav-item" data-tab="system">
+          <span class="nav-icon">⚙️</span>
+          <span>Tastiera &amp; Profili</span>
+        </button>
+
+        <div class="sidebar-footer">
+          <div id="mode-hint" class="hint-card">
+            <strong>Suggerimento</strong>
+            <p id="mode-hint-text">Connessione automatica via USB-C o dongle 2.4 GHz.</p>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Content Area -->
+      <main class="content">
+        <!-- TAB 1: EFFETTI RGB -->
+        <section id="tab-rgb" class="tab-panel active">
+          <div class="panel-header">
+            <div>
+              <h2>Illuminazione RGB</h2>
+              <p>Scegli tra i 20 effetti integrati, regola colore, luminosità, velocità e direzione.</p>
+            </div>
+            <div class="header-controls">
+              <label class="toggle-inline">
+                <input type="checkbox" id="rgb-live-apply" checked />
+                <span>Applica subito</span>
+              </label>
+              <button id="btn-apply-rgb" class="btn btn-primary">Applica RGB</button>
+            </div>
+          </div>
+
+          <!-- Animated Virtual Keyboard Preview -->
+          <div class="card kb-preview-card">
+            <div class="kb-chassis" id="rgb-kb-preview">
+              <!-- Keys rendered dynamically -->
+              <div class="kb-knob" title="Manopola Volume"></div>
+              <div class="kb-mini-screen" id="rgb-mini-screen">
+                <span id="mini-clock-time">--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-rgb">
+            <!-- Modes Grid -->
+            <div class="card">
+              <div class="card-title">Effetti Integrati</div>
+              <div id="modes-grid" class="modes-grid"></div>
+            </div>
+
+            <!-- Parameters -->
+            <div class="card params-card">
+              <div class="card-title">Parametri Effetto</div>
+
+              <div id="ctrl-color-wrap" class="param-group">
+                <div class="param-row">
+                  <label>Colore</label>
+                  <label class="toggle-inline">
+                    <input type="checkbox" id="rgb-rainbow" />
+                    <span>Arcobaleno</span>
+                  </label>
+                </div>
+                <div class="color-picker-row">
+                  <input type="color" id="rgb-color" value="#00E5FF" />
+                  <input type="text" id="rgb-color-hex" value="#00E5FF" maxlength="7" />
+                </div>
+                <div class="swatches" id="rgb-swatches"></div>
+              </div>
+
+              <div id="ctrl-brightness-wrap" class="param-group">
+                <div class="param-row">
+                  <label for="rgb-brightness">Luminosità</label>
+                  <span class="badge-val" id="rgb-brightness-val">5 / 5</span>
+                </div>
+                <input type="range" id="rgb-brightness" min="0" max="5" step="1" value="5" />
+              </div>
+
+              <div id="ctrl-speed-wrap" class="param-group">
+                <div class="param-row">
+                  <label for="rgb-speed">Velocità Animazione</label>
+                  <span class="badge-val" id="rgb-speed-val">3 / 5</span>
+                </div>
+                <input type="range" id="rgb-speed" min="0" max="5" step="1" value="3" />
+              </div>
+
+              <div id="ctrl-direction-wrap" class="param-group hidden">
+                <div class="param-row">
+                  <label>Direzione</label>
+                </div>
+                <div class="segmented" id="rgb-direction-btns">
+                  <button type="button" class="seg-btn active" data-dir="0" id="dir-btn-0">→ Destra</button>
+                  <button type="button" class="seg-btn" data-dir="1" id="dir-btn-1">← Sinistra</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TASTO PER TASTO -->
+        <section id="tab-perkey" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Colori Tasto per Tasto</h2>
+              <p>Clicca o trascina sui tasti per dipingere ogni LED individualmente.</p>
+            </div>
+            <div class="header-controls">
+              <div class="inline-slider">
+                <label>Luminosità <strong id="pk-brightness-val">5</strong></label>
+                <input type="range" id="pk-brightness" min="1" max="5" value="5" />
+              </div>
+              <button id="btn-apply-perkey" class="btn btn-primary">Applica sulla Tastiera</button>
+            </div>
+          </div>
+
+          <div class="card toolbar-card">
+            <div class="tool-group">
+              <span class="group-label">Strumento</span>
+              <div class="segmented">
+                <button class="seg-btn active" data-tool="brush">🖌️ Pennello</button>
+                <button class="seg-btn" data-tool="eraser">🧹 Spegni</button>
+                <button class="seg-btn" data-tool="eyedropper">💉 Preleva</button>
+                <button class="seg-btn" data-tool="bucket">🪣 Tutti</button>
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <span class="group-label">Colore attivo</span>
+              <div class="color-picker-row compact">
+                <input type="color" id="pk-color" value="#00E5FF" />
+                <input type="text" id="pk-color-hex" value="#00E5FF" maxlength="7" />
+              </div>
+            </div>
+
+            <div class="tool-group">
+              <span class="group-label">Dipingi zona</span>
+              <div class="chip-row">
+                <button class="chip" data-zone="wasd">WASD</button>
+                <button class="chip" data-zone="arrow">Frecce</button>
+                <button class="chip" data-zone="func">F1–F12</button>
+                <button class="chip" data-zone="num">Numeri</button>
+                <button class="chip" data-zone="mod">Modificatori</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card kb-preview-card">
+            <div class="kb-chassis interactive" id="pk-kb-editor">
+              <div class="kb-knob"></div>
+              <div class="kb-mini-screen"><span>PER-KEY</span></div>
+            </div>
+          </div>
+
+          <div class="card presets-bar">
+            <span class="group-label">Preset Rapidi</span>
+            <div class="chip-row">
+              <button class="chip chip-preset" data-preset="cyberpunk">⚡ Cyberpunk</button>
+              <button class="chip chip-preset" data-preset="gamer">🎮 Gamer FPS</button>
+              <button class="chip chip-preset" data-preset="gradient">🌈 Gradiente Neon</button>
+              <button class="chip chip-preset" data-preset="rainbow">✨ Righe Arcobaleno</button>
+              <button class="chip chip-preset" data-preset="ice">❄️ Ghiaccio</button>
+              <button class="chip chip-preset" data-preset="fire">🔥 Lava</button>
+              <button class="chip chip-preset" data-preset="white">⚪ Bianco Puro</button>
+              <button class="chip chip-preset danger" data-preset="off">⚫ Spegni Tutti</button>
+            </div>
+          </div>
+
+          <div id="pk-progress-wrap" class="progress-card hidden">
+            <div class="progress-info">
+              <span id="pk-progress-msg">Invio...</span>
+              <strong id="pk-progress-pct">0%</strong>
+            </div>
+            <div class="progress-track"><div id="pk-progress-bar" class="progress-fill"></div></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SCHERMINO TFT -->
+        <section id="tab-screen" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Schermino TFT 0.85" (128×128)</h2>
+              <p>Carica immagini, GIF animate, animazioni procedurali, testi o pixel art direttamente sullo schermo.</p>
+            </div>
+            <div class="header-controls">
+              <button id="btn-sync-clock" class="btn btn-secondary">🕒 Sincronizza Orologio</button>
+              <button id="btn-upload-screen" class="btn btn-primary">⬆️ Carica sullo Schermino</button>
+            </div>
+          </div>
+
+          <div class="screen-studio-grid">
+            <!-- Left: Realistic 128x128 TFT Bezel Preview -->
+            <div class="card tft-preview-panel">
+              <div class="card-title">Anteprima Dal Vivo (128×128)</div>
+              <div class="tft-bezel">
+                <div class="tft-glass">
+                  <img id="tft-preview-img" alt="Anteprima Schermino" class="hidden" />
+                  <div id="tft-placeholder" class="tft-placeholder">
+                    <span>128 × 128</span>
+                    <small>Carica un file o scegli un'animazione</small>
+                  </div>
+                </div>
+                <div class="tft-brand-label">AK820 PRO</div>
+              </div>
+
+              <div class="tft-meta">
+                <div><span>Fotogrammi</span><strong id="tft-meta-frames">0</strong></div>
+                <div><span>Dimensione</span><strong id="tft-meta-size">0 KB</strong></div>
+              </div>
+
+              <div class="param-group">
+                <div class="param-row">
+                  <label for="tft-slot">Slot Immagine</label>
+                  <select id="tft-slot">
+                    <option value="1" selected>Slot 1 (Principale)</option>
+                    <option value="2">Slot 2</option>
+                    <option value="3">Slot 3</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="screen-progress-wrap" class="progress-card hidden">
+                <div class="progress-info">
+                  <span id="screen-progress-msg">Preparazione...</span>
+                  <strong id="screen-progress-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="screen-progress-bar" class="progress-fill"></div></div>
+              </div>
+
+              <div id="wireless-screen-note" class="notice-box hidden">
+                <strong>Connessione 2.4 GHz rilevata:</strong> il caricamento wireless usa pacchetti da 28 byte ed è più lento. Per GIF con molti fotogrammi è consigliato collegare il cavo USB-C.
+              </div>
+            </div>
+
+            <!-- Right: Creative Modes -->
+            <div class="card tft-editor-panel">
+              <div class="subtabs">
+                <button class="subtab active" data-subtab="media">🖼️ Immagine / GIF</button>
+                <button class="subtab" data-subtab="procedural">🌌 Animazioni</button>
+                <button class="subtab" data-subtab="text">✍️ Testo / Banner</button>
+                <button class="subtab" data-subtab="pixel">👾 Pixel Art</button>
+              </div>
+
+              <!-- Subtab 1: Image / GIF -->
+              <div id="subtab-media" class="subtab-panel active">
+                <div id="dropzone" class="dropzone">
+                  <input type="file" id="media-file-input" accept="image/*,.gif,.webp,.png,.jpg,.jpeg,.bmp" hidden />
+                  <div class="dropzone-icon">📁</div>
+                  <strong>Trascina qui un'immagine o una GIF animata</strong>
+                  <span>oppure clicca per scegliere dal PC (PNG, JPG, WebP, GIF)</span>
+                </div>
+
+                <div class="media-options-grid">
+                  <div class="param-group">
+                    <label>Adattamento</label>
+                    <select id="media-fit">
+                      <option value="cover" selected>Riempi (ritaglia bordi)</option>
+                      <option value="contain">Contieni (mantieni tutto)</option>
+                      <option value="stretch">Allunga a 128×128</option>
+                    </select>
+                  </div>
+                  <div class="param-group">
+                    <label>Sfondo (per trasparenza / bordi)</label>
+                    <div class="color-picker-row compact">
+                      <input type="color" id="media-bg" value="#000000" />
+                      <span id="media-bg-label">#000000</span>
+                    </div>
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Luminosità</label><span class="badge-val" id="media-bright-val">100%</span></div>
+                    <input type="range" id="media-bright" min="0.4" max="1.8" step="0.05" value="1.0" />
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Contrasto</label><span class="badge-val" id="media-contrast-val">100%</span></div>
+                    <input type="range" id="media-contrast" min="0.5" max="2.0" step="0.05" value="1.0" />
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Velocità GIF</label><span class="badge-val" id="media-speed-val">1.0×</span></div>
+                    <input type="range" id="media-speed" min="0.3" max="3.0" step="0.1" value="1.0" />
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Max Fotogrammi</label><span class="badge-val" id="media-maxframes-val">40</span></div>
+                    <input type="range" id="media-maxframes" min="1" max="140" step="1" value="40" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtab 2: Procedural Animations -->
+              <div id="subtab-procedural" class="subtab-panel">
+                <div class="proc-grid" id="proc-kind-grid">
+                  <button class="proc-card active" data-kind="matrix">💚 Matrix</button>
+                  <button class="proc-card" data-kind="plasma">🌈 Plasma</button>
+                  <button class="proc-card" data-kind="synthwave">🌅 Synthwave</button>
+                  <button class="proc-card" data-kind="fire">🔥 Fuoco</button>
+                  <button class="proc-card" data-kind="equalizer">🎵 Equalizzatore</button>
+                  <button class="proc-card" data-kind="radar">📡 Radar</button>
+                  <button class="proc-card" data-kind="neon_rings">🌀 Cerchi Neon</button>
+                </div>
+
+                <div class="media-options-grid">
+                  <div class="param-group">
+                    <label>Colore Primario</label>
+                    <input type="color" id="proc-c1" value="#00FF88" />
+                  </div>
+                  <div class="param-group">
+                    <label>Colore Secondario</label>
+                    <input type="color" id="proc-c2" value="#FF00AA" />
+                  </div>
+                  <div class="param-group">
+                    <label>Sfondo</label>
+                    <input type="color" id="proc-bg" value="#05070D" />
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Fotogrammi</label><span class="badge-val" id="proc-frames-val">24</span></div>
+                    <input type="range" id="proc-frames" min="8" max="48" step="2" value="24" />
+                  </div>
+                  <div class="param-group">
+                    <div class="param-row"><label>Fluidità (FPS)</label><span class="badge-val" id="proc-fps-val">12</span></div>
+                    <input type="range" id="proc-fps" min="6" max="20" step="1" value="12" />
+                  </div>
+                </div>
+                <button id="btn-gen-proc" class="btn btn-secondary">Genera Anteprima Animazione</button>
+              </div>
+
+              <!-- Subtab 3: Text Banner -->
+              <div id="subtab-text" class="subtab-panel">
+                <div class="media-options-grid">
+                  <div class="param-group full">
+                    <label for="txt-title">Testo Principale (scorre automaticamente se lungo)</label>
+                    <input type="text" id="txt-title" value="AK820 PRO" maxlength="28" />
+                  </div>
+                  <div class="param-group full">
+                    <label for="txt-sub">Sottotitolo (opzionale)</label>
+                    <input type="text" id="txt-sub" value="READY" maxlength="28" />
+                  </div>
+                  <div class="param-group">
+                    <label>Colore Testo</label>
+                    <input type="color" id="txt-c1" value="#00E5FF" />
+                  </div>
+                  <div class="param-group">
+                    <label>Colore Sottotitolo / Bordo</label>
+                    <input type="color" id="txt-c2" value="#FF00AA" />
+                  </div>
+                  <div class="param-group">
+                    <label>Sfondo</label>
+                    <input type="color" id="txt-bg" value="#070912" />
+                  </div>
+                </div>
+                <button id="btn-gen-text" class="btn btn-secondary">Genera Anteprima Testo</button>
+              </div>
+
+              <!-- Subtab 4: Pixel Art 16x16 -->
+              <div id="subtab-pixel" class="subtab-panel">
+                <div class="pixel-toolbar">
+                  <input type="color" id="px-color" value="#00E5FF" />
+                  <button class="chip active" id="px-mode-draw">✏️ Disegna</button>
+                  <button class="chip" id="px-mode-erase">🧹 Cancella</button>
+                  <label class="toggle-inline"><input type="checkbox" id="px-mirror" /><span>Specchio</span></label>
+                  <button class="chip" id="px-fill">🪣 Riempi</button>
+                  <button class="chip danger" id="px-clear">🗑️ Pulisci</button>
+                </div>
+                <div id="pixel-canvas" class="pixel-grid"></div>
+                <button id="btn-gen-pixel" class="btn btn-secondary">Aggiorna Anteprima Pixel Art</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: TASTIERA & PROFILI -->
+        <section id="tab-system" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Impostazioni Tastiera &amp; Profili</h2>
+              <p>Configura standby wireless, latenza tasti (debounce), blocchi gaming e salva i tuoi preset.</p>
+            </div>
+            <button id="btn-apply-system" class="btn btn-primary">Salva sulla Tastiera</button>
+          </div>
+
+          <div class="grid-2-equal">
+            <div class="card">
+              <div class="card-title">Hardware &amp; Modalità Gaming</div>
+
+              <div class="param-group">
+                <label for="sys-sleep">Standby automatico (batteria)</label>
+                <select id="sys-sleep">
+                  <option value="0">Mai (sempre accesa)</option>
+                  <option value="1">Dopo 1 minuto</option>
+                  <option value="2" selected>Dopo 5 minuti (predefinito)</option>
+                  <option value="3">Dopo 30 minuti</option>
+                </select>
+              </div>
+
+              <div class="param-group">
+                <div class="param-row">
+                  <label for="sys-response">Tempo di risposta tasti (Debounce)</label>
+                  <span class="badge-val" id="sys-response-val">Livello 2 (5–6 ms)</span>
+                </div>
+                <input type="range" id="sys-response" min="1" max="5" step="1" value="2" />
+                <small class="help-text">Livello 1 = più veloce (2–3 ms), Livello 5 = anti-doppio clic massimo (17–18 ms).</small>
+              </div>
+
+              <div class="switch-list">
+                <label class="switch-row">
+                  <div>
+                    <strong>Blocca tasto Windows</strong>
+                    <span>Evita di uscire per errore dai giochi</span>
+                  </div>
+                  <input type="checkbox" id="sys-win" />
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong>Blocca Alt + F4</strong>
+                    <span>Impedisce la chiusura accidentale delle finestre</span>
+                  </div>
+                  <input type="checkbox" id="sys-altf4" />
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong>Blocca Alt + Tab</strong>
+                    <span>Disabilita il cambio finestra rapido</span>
+                  </div>
+                  <input type="checkbox" id="sys-alttab" />
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong>Modalità Fn Toggle</strong>
+                    <span>Premi Fn una volta per attivare/disattivare il layer secondario</span>
+                  </div>
+                  <input type="checkbox" id="sys-fn" />
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Profili Salvati sul PC</div>
+              <p class="help-text" style="margin-bottom: 12px;">
+                Salva insieme effetto RGB, mappa tasto-per-tasto e impostazioni tastiera per richiamarli in 1 clic.
+              </p>
+              <div class="profile-save-row">
+                <input type="text" id="profile-name" placeholder="Nome profilo (es. Gaming Notte)" maxlength="40" />
+                <button id="btn-save-profile" class="btn btn-secondary">💾 Salva</button>
+              </div>
+              <div id="profiles-list" class="profiles-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
