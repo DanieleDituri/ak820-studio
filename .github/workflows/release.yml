@@ -114,10 +114,10 @@ jobs:
             artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz
             artifacts/macos-app/AK820-Studio-macOS.zip
           )
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "${ASSETS[@]}" --clobber
+          if gh release view "${GITHUB_REF_NAME}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" --repo "${{ github.repository }}" "${ASSETS[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "${ASSETS[@]}" \
+            gh release create "${GITHUB_REF_NAME}" --repo "${{ github.repository }}" "${ASSETS[@]}" \
               --title "AK820 Studio ${GITHUB_REF_NAME}" \
               --notes "Installer permanente Windows (Setup), versione Portable Windows, Linux e macOS per AJAZZ AK820 Pro."
           fi
