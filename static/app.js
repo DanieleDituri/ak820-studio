@@ -158,6 +158,13 @@ const I18N = {
     sw_alttab_d: "Disabilita il cambio finestra rapido",
     sw_fn_t: "Modalità Fn Toggle",
     sw_fn_d: "Premi Fn una volta per attivare/disattivare il layer secondario",
+    sw_autostart_t: "Avvia con Windows (in background)",
+    sw_autostart_d: "Si avvia silenziosamente nella barra di sistema all'accensione",
+    sw_tray_t: "Mantieni in background alla chiusura",
+    sw_tray_d: "Resta nell'area di notifica (utile per mantenere attiva la rotella)",
+    toast_autostart_on: "Avvio automatico con Windows attivato!",
+    toast_autostart_off: "Avvio automatico con Windows disattivato.",
+    toast_tray_ok: "Preferenza barra di sistema salvata!",
     prof_title: "Profili Salvati sul PC",
     prof_desc: "Salva insieme effetto RGB, mappa tasto-per-tasto e impostazioni tastiera per richiamarli in 1 clic.",
     prof_placeholder: "Nome profilo (es. Gaming Notte)",
@@ -339,6 +346,13 @@ const I18N = {
     sw_alttab_d: "Disable quick window switching",
     sw_fn_t: "Fn Toggle Mode",
     sw_fn_d: "Tap Fn once to toggle the secondary layer",
+    sw_autostart_t: "Start with Windows (background tray)",
+    sw_autostart_d: "Launches silently in the system tray when you sign in",
+    sw_tray_t: "Keep running in system tray on close",
+    sw_tray_d: "Stay in the notification area (keeps custom knob active)",
+    toast_autostart_on: "Windows auto-start enabled!",
+    toast_autostart_off: "Windows auto-start disabled.",
+    toast_tray_ok: "System tray preference saved!",
     prof_title: "Saved Local Profiles",
     prof_desc: "Save RGB effect, per-key map, and keyboard settings together for 1-click recall.",
     prof_placeholder: "Profile name (e.g. Night Gaming)",
@@ -374,6 +388,8 @@ const I18N = {
 const app = {
   lang: localStorage.getItem("ak820_lang") || "it",
   platform: "win32",
+  autostart: false,
+  keepInTray: false,
   modes: [],
   keys: [],
   knobActions: [],
@@ -476,6 +492,7 @@ async function init() {
   app.knobActions = meta.knob_actions || [];
   app.knobPresets = meta.knob_presets || {};
   app.platform = meta.platform || "win32";
+  app.autostart = !!meta.autostart;
   if (meta.knob_status) Object.assign(app.knob, meta.knob_status);
 
   if (meta.state) {
@@ -483,6 +500,7 @@ async function init() {
       app.lang = meta.state.language;
       localStorage.setItem("ak820_lang", app.lang);
     }
+    app.keepInTray = !!meta.state.keep_in_tray;
     if (meta.state.lighting) Object.assign(app.lighting, meta.state.lighting);
     if (meta.state.per_key) Object.assign(app.perKey, meta.state.per_key);
     if (meta.state.knob) Object.assign(app.knob, meta.state.knob);
@@ -1376,6 +1394,36 @@ function buildSystemUI() {
     } catch {}
     toast(t("toast_lang_ok"));
   });
+
+  if (app.platform === "win32") {
+    $("#win-app-prefs").classList.remove("hidden");
+    $("#app-autostart").checked = !!app.autostart;
+    $("#app-keep-tray").checked = !!app.keepInTray;
+
+    $("#app-autostart").addEventListener("change", async (e) => {
+      const val = e.target.checked;
+      try {
+        const res = await apiPost("/api/preferences", { autostart: val });
+        app.autostart = !!res.autostart;
+        toast(app.autostart ? t("toast_autostart_on") : t("toast_autostart_off"));
+      } catch (err) {
+        e.target.checked = !val;
+        toast(err.message, "err");
+      }
+    });
+
+    $("#app-keep-tray").addEventListener("change", async (e) => {
+      const val = e.target.checked;
+      try {
+        const res = await apiPost("/api/preferences", { keep_in_tray: val });
+        app.keepInTray = !!res.keep_in_tray;
+        toast(t("toast_tray_ok"));
+      } catch (err) {
+        e.target.checked = !val;
+        toast(err.message, "err");
+      }
+    });
+  }
 
   $("#sys-response").addEventListener("input", (e) => {
     const lvl = Number(e.target.value);

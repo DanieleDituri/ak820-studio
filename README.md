@@ -24,10 +24,10 @@ Applicazione desktop leggera, open-source e **100% in italiano** per gestire **c
 ## Avvio e Installazione
 
 ### Windows (zero terminale visibile)
-1. **Versione Portable `.exe` (consigliata):** scarica `AK820-Studio-Windows-Portable.exe` dalla pagina [Releases](../../releases) (o compilala in 1 clic con `windows\Build_Portable_EXE.bat`) e fai doppio clic — **nessuna finestra terminale, non richiede Python**.
-2. **Da sorgente (Python 3.10+):**
-   - Doppio clic su **`Avvia AK820 Studio.vbs`** (avvio silenzioso senza console), oppure
-   - Esegui **`windows\Installa_Collegamento_Windows.bat`** per creare il collegamento con icona sul Desktop e nel Menu Start.
+1. **Installazione Permanente (`Setup.exe`, consigliata):** scarica **`AK820-Studio-Windows-Setup.exe`** dalla pagina [Releases](../../releases) — installa l'app in `%LOCALAPPDATA%\Programs\AK820 Studio` (senza diritti di amministratore), aggiunge Menu Start, Desktop, voce in *App installate / Disinstalla*, **System Tray** e opzione **Avvia automaticamente con Windows in background**. *(In locale puoi anche usare `windows\Installa_Permanente_Windows.bat`.)*
+2. **Versione Portable (`.exe`):** scarica `AK820-Studio-Windows-Portable.exe` dalla pagina [Releases](../../releases) (o compilala in 1 clic con `windows\Build_Portable_EXE.bat`) e fai doppio clic — **nessuna installazione, nessuna finestra terminale, non richiede Python**.
+3. **Da sorgente (Python 3.10+):**
+   - Doppio clic su **`Avvia AK820 Studio.vbs`** (avvio silenzioso senza console).
    - Dipendenze: solo `pip install Pillow` (il backend HID usa le DLL native di Windows `hid.dll` / `setupapi.dll`).
 
 ### Linux (nativo `/dev/hidraw*`, zero dipendenze C)

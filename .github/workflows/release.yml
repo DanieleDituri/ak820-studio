@@ -1,4 +1,4 @@
-name: Build Portable Releases (Windows, Linux, macOS)
+name: Build Portable & Installer Releases (Windows, Linux, macOS)
 
 on:
   push:
@@ -25,13 +25,23 @@ jobs:
             --name "AK820-Studio-Windows-Portable" `
             --icon "assets/icon.ico" `
             --add-data "static;static" `
+            --add-data "assets/icon.ico;assets" `
             --hidden-import "hid_win32" `
             --hidden-import "knob_hook" `
+            --hidden-import "tray_win32" `
             app.py
+      - name: Build Windows Permanent Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}" -replace '^v', ''
+          if (-not $ver -or $ver -notmatch '^\d+\.\d+') { $ver = "1.2.0" }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$ver" "windows\installer.iss"
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-portable
-          path: dist/AK820-Studio-Windows-Portable.exe
+          name: windows-releases
+          path: |
+            dist/AK820-Studio-Windows-Portable.exe
+            dist/AK820-Studio-Windows-Setup.exe
 
   build-linux:
     runs-on: ubuntu-latest
@@ -48,6 +58,8 @@ jobs:
             --name "ak820-studio-linux" \
             --add-data "static:static" \
             --hidden-import "hid_linux" \
+            --hidden-import "knob_hook" \
+            --hidden-import "tray_win32" \
             app.py
           mkdir -p release-linux
           cp dist/ak820-studio-linux release-linux/
@@ -75,6 +87,8 @@ jobs:
             --add-data "static:static" \
             --hidden-import "hid_hidapi" \
             --hidden-import "hid" \
+            --hidden-import "knob_hook" \
+            --hidden-import "tray_win32" \
             app.py
           cd dist && zip -r ../AK820-Studio-macOS.zip "AK820 Studio.app"
       - uses: actions/upload-artifact@v4
@@ -94,17 +108,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          ASSETS=(
+            artifacts/windows-releases/AK820-Studio-Windows-Setup.exe
+            artifacts/windows-releases/AK820-Studio-Windows-Portable.exe
+            artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz
+            artifacts/macos-app/AK820-Studio-macOS.zip
+          )
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" \
-              artifacts/windows-portable/AK820-Studio-Windows-Portable.exe \
-              artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz \
-              artifacts/macos-app/AK820-Studio-macOS.zip \
-              --clobber
+            gh release upload "${GITHUB_REF_NAME}" "${ASSETS[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" \
-              artifacts/windows-portable/AK820-Studio-Windows-Portable.exe \
-              artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz \
-              artifacts/macos-app/AK820-Studio-macOS.zip \
+            gh release create "${GITHUB_REF_NAME}" "${ASSETS[@]}" \
               --title "AK820 Studio ${GITHUB_REF_NAME}" \
-              --notes "Build portable per Windows (senza terminale), Linux e macOS per AJAZZ AK820 Pro."
+              --notes "Installer permanente Windows (Setup), versione Portable Windows, Linux e macOS per AJAZZ AK820 Pro."
           fi

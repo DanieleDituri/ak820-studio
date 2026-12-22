@@ -13,7 +13,10 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name "AK820 Studio" ^
   --icon "assets\icon.ico" ^
   --add-data "static;static" ^
+  --add-data "assets\icon.ico;assets" ^
   --hidden-import "hid_win32" ^
+  --hidden-import "knob_hook" ^
+  --hidden-import "tray_win32" ^
   app.py
 
 if exist "dist\AK820 Studio.exe" (

@@ -1,12 +1,13 @@
 """
 AK820 Studio — Launcher desktop multipiattaforma (Windows, Linux, macOS) per AJAZZ AK820 Pro.
-Avvia il server locale e apre l'interfaccia in finestra app dedicata (Edge/Chrome/Chromium/Brave)
-senza mostrare alcun terminale su Windows.
+Avvia il server locale, gestisce la System Tray su Windows (incluso avvio silenzioso --background)
+e apre l'interfaccia in finestra app dedicata (Edge/Chrome/Chromium/Brave) senza alcun terminale.
 """
 
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import os
 from pathlib import Path
 import shutil
@@ -17,8 +18,24 @@ import threading
 import time
 import webbrowser
 
+from hid_transport import open_ajazz_session
 from knob_hook import KNOB_REMAPPER
-from server import create_server
+import protocol
+import server
+from tray_win32 import WindowsTrayIcon
+
+
+def _resolve_icon_path() -> Path | None:
+    candidates = []
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / "assets" / "icon.ico")  # type: ignore[attr-defined]
+        candidates.append(Path(sys.executable).resolve().parent / "assets" / "icon.ico")
+    base = Path(__file__).resolve().parent
+    candidates.append(base / "assets" / "icon.ico")
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
 
 
 def find_chromium_app_browser() -> str | None:
@@ -56,7 +73,6 @@ def find_chromium_app_browser() -> str | None:
                 return path
         return None
 
-    # Linux / BSD
     for cmd in (
         "google-chrome",
         "google-chrome-stable",
@@ -75,10 +91,11 @@ def find_chromium_app_browser() -> str | None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="AK820 Studio — Gestione RGB e Schermino per AJAZZ AK820 Pro")
     parser.add_argument("--port", type=int, default=0, help="Porta HTTP locale (0 = automatica)")
-    parser.add_argument("--no-browser", action="store_true", help="Non aprire automaticamente la finestra")
+    parser.add_argument("--no-browser", action="store_true", help="Avvia solo il server senza aprire finestra")
+    parser.add_argument("--background", action="store_true", help="Avvia in background nella System Tray (Windows)")
     args = parser.parse_args()
 
-    srv = create_server("127.0.0.1", args.port)
+    srv = server.create_server("127.0.0.1", args.port)
     port = srv.server_address[1]
     url = f"http://127.0.0.1:{port}"
     if sys.stdout:
@@ -97,43 +114,102 @@ def main() -> None:
         return
 
     browser = find_chromium_app_browser()
-    if browser:
-        profile_dir = Path(tempfile.gettempdir()) / "ak820-studio-app-profile"
-        profile_dir.mkdir(parents=True, exist_ok=True)
+    stop_event = threading.Event()
+    win_lock = threading.Lock()
+    active_proc: list[subprocess.Popen | None] = [None]
 
-        popen_kwargs: dict = {
-            "stdout": subprocess.DEVNULL,
-            "stderr": subprocess.DEVNULL,
-        }
-        if sys.platform == "win32":
-            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    def open_ui_window() -> subprocess.Popen | None:
+        with win_lock:
+            existing = active_proc[0]
+            if existing is not None and existing.poll() is None:
+                return existing
+            if browser:
+                profile_dir = Path(tempfile.gettempdir()) / "ak820-studio-app-profile"
+                profile_dir.mkdir(parents=True, exist_ok=True)
+                popen_kwargs: dict = {
+                    "stdout": subprocess.DEVNULL,
+                    "stderr": subprocess.DEVNULL,
+                }
+                if sys.platform == "win32":
+                    popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+                proc = subprocess.Popen(
+                    [
+                        browser,
+                        f"--app={url}",
+                        "--window-size=1260,840",
+                        f"--user-data-dir={profile_dir}",
+                        "--no-first-run",
+                        "--no-default-browser-check",
+                    ],
+                    **popen_kwargs,
+                )
+                active_proc[0] = proc
+                return proc
+            webbrowser.open(url)
+            return None
 
-        proc = subprocess.Popen(
-            [
-                browser,
-                f"--app={url}",
-                "--window-size=1260,840",
-                f"--user-data-dir={profile_dir}",
-                "--no-first-run",
-                "--no-default-browser-check",
-            ],
-            **popen_kwargs,
-        )
+    def sync_clock_from_tray() -> None:
         try:
-            proc.wait()
-        except KeyboardInterrupt:
+            with server._HID_LOCK:
+                with open_ajazz_session() as sess:
+                    protocol.sync_clock(sess, datetime.now(), slot_id=1)
+        except Exception:
             pass
-        finally:
-            KNOB_REMAPPER.stop()
-            srv.shutdown()
-    else:
-        webbrowser.open(url)
-        try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            KNOB_REMAPPER.stop()
-            srv.shutdown()
+
+    def should_stay_in_tray() -> bool:
+        if sys.platform != "win32":
+            return False
+        st = server._load_state()
+        return bool(st.get("keep_in_tray", False)) or bool(KNOB_REMAPPER.get_config().get("enabled", False))
+
+    def request_exit() -> None:
+        stop_event.set()
+
+    tray: WindowsTrayIcon | None = None
+    if sys.platform == "win32":
+        tray = WindowsTrayIcon(
+            icon_path=_resolve_icon_path(),
+            on_open=open_ui_window,
+            on_sync_clock=sync_clock_from_tray,
+            on_exit=request_exit,
+            get_lang=lambda: str(server._load_state().get("language", "it")),
+        )
+        tray.start()
+
+    try:
+        if args.background and sys.platform == "win32":
+            while not stop_event.is_set():
+                stop_event.wait(0.5)
+        else:
+            proc = open_ui_window()
+            if proc is not None:
+                while not stop_event.is_set():
+                    if proc.poll() is not None:
+                        if should_stay_in_tray():
+                            # Wait in tray until user either re-opens window or chooses Exit
+                            with win_lock:
+                                active_proc[0] = None
+                            while not stop_event.is_set():
+                                with win_lock:
+                                    reopened = active_proc[0]
+                                if reopened is not None and reopened.poll() is None:
+                                    proc = reopened
+                                    break
+                                stop_event.wait(0.4)
+                        else:
+                            break
+                    else:
+                        stop_event.wait(0.3)
+            else:
+                while not stop_event.is_set():
+                    stop_event.wait(0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if tray:
+            tray.stop()
+        KNOB_REMAPPER.stop()
+        srv.shutdown()
 
 
 if __name__ == "__main__":

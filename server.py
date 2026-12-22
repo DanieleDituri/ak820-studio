@@ -23,6 +23,7 @@ from hid_transport import ConnectionMode, enumerate_ajazz_devices, open_ajazz_se
 from knob_hook import KNOB_ACTIONS, KNOB_PRESETS, KNOB_REMAPPER
 import protocol
 import screen_gen
+from tray_win32 import is_autostart_enabled, set_autostart
 
 
 def _resolve_static_dir() -> Path:
@@ -31,25 +32,36 @@ def _resolve_static_dir() -> Path:
     return Path(__file__).resolve().parent / "static"
 
 
+def _is_permanent_install() -> bool:
+    if sys.platform != "win32":
+        return False
+    base = str(Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent).lower()
+    return ("\\appdata\\local\\programs\\ak820 studio" in base) or ("\\program files" in base)
+
+
 def _resolve_state_file() -> Path:
-    # Portable: keep user_state.json beside the executable/script if writable, else user config dir
-    base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
-    candidate = base / "user_state.json"
-    try:
-        base.mkdir(parents=True, exist_ok=True)
-        test_file = base / ".ak820_write_test"
-        test_file.write_text("ok", encoding="utf-8")
-        test_file.unlink(missing_ok=True)
-        return candidate
-    except OSError:
-        if sys.platform == "win32":
-            cfg = Path(os.environ.get("APPDATA", Path.home())) / "AK820 Studio"
-        elif sys.platform == "darwin":
-            cfg = Path.home() / "Library" / "Application Support" / "AK820 Studio"
-        else:
-            cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "ak820-studio"
-        cfg.mkdir(parents=True, exist_ok=True)
-        return cfg / "user_state.json"
+    # Permanent installs store user_state.json in AppData so upgrades never wipe profiles.
+    # Portable runs keep user_state.json next to the executable if writable.
+    if not _is_permanent_install():
+        base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+        candidate = base / "user_state.json"
+        try:
+            base.mkdir(parents=True, exist_ok=True)
+            test_file = base / ".ak820_write_test"
+            test_file.write_text("ok", encoding="utf-8")
+            test_file.unlink(missing_ok=True)
+            return candidate
+        except OSError:
+            pass
+
+    if sys.platform == "win32":
+        cfg = Path(os.environ.get("APPDATA", Path.home())) / "AK820 Studio"
+    elif sys.platform == "darwin":
+        cfg = Path.home() / "Library" / "Application Support" / "AK820 Studio"
+    else:
+        cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "ak820-studio"
+    cfg.mkdir(parents=True, exist_ok=True)
+    return cfg / "user_state.json"
 
 
 STATIC_DIR = _resolve_static_dir()
@@ -87,6 +99,7 @@ def _get_task() -> dict[str, Any]:
 def _load_state() -> dict[str, Any]:
     defaults: dict[str, Any] = {
         "language": "it",
+        "keep_in_tray": False,
         "lighting": {
             "mode": 0x0B,
             "color": "#00E5FF",
@@ -270,6 +283,9 @@ class AK820Handler(BaseHTTPRequestHandler):
                     "knob_presets": KNOB_PRESETS,
                     "knob_status": KNOB_REMAPPER.get_config(),
                     "platform": sys.platform,
+                    "autostart": is_autostart_enabled(),
+                    "is_installed": _is_permanent_install(),
+                    "state_path": str(STATE_FILE),
                     "state": st,
                     "screen": {
                         "width": protocol.SCREEN_WIDTH,
@@ -546,13 +562,24 @@ class AK820Handler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/preferences":
-                lang = str(body.get("language", "it")).lower()
-                if lang not in ("it", "en"):
-                    lang = "it"
                 st = _load_state()
-                st["language"] = lang
+                if "language" in body:
+                    lang = str(body.get("language", "it")).lower()
+                    st["language"] = lang if lang in ("it", "en") else "it"
+                if "keep_in_tray" in body:
+                    st["keep_in_tray"] = bool(body.get("keep_in_tray", False))
+                autostart_val = is_autostart_enabled()
+                if "autostart" in body and sys.platform == "win32":
+                    autostart_val = set_autostart(bool(body.get("autostart", False)))
                 _save_state(st)
-                self._send_json({"ok": True, "language": lang})
+                self._send_json(
+                    {
+                        "ok": True,
+                        "language": st["language"],
+                        "keep_in_tray": st.get("keep_in_tray", False),
+                        "autostart": autostart_val,
+                    }
+                )
                 return
 
             self._send_json({"ok": False, "error": "Endpoint non trovato."}, status=404)
