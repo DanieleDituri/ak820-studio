@@ -22,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "New-Item -ItemType Directory -Force -Path $assets | Out-Null; " ^
   "Copy-Item (Join-Path $src 'AK820 Studio.exe') (Join-Path $dest 'AK820 Studio.exe') -Force; " ^
   "Copy-Item (Join-Path $src 'assets\icon.ico') (Join-Path $assets 'icon.ico') -Force; " ^
-  "Copy-Item (Join-Path $src 'windows\Disinstalla_Windows.bat') (Join-Path $dest 'Disinstalla.bat') -Force; " ^
+  "Copy-Item (Join-Path $src 'windows\Uninstall_Windows.bat') (Join-Path $dest 'Uninstall.bat') -Force; " ^
   "$exe = Join-Path $dest 'AK820 Studio.exe'; " ^
   "$ico = Join-Path $assets 'icon.ico'; " ^
   "$ws = New-Object -ComObject WScript.Shell; " ^
@@ -34,11 +34,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AK820Studio'; " ^
   "New-Item -Path $reg -Force | Out-Null; " ^
   "Set-ItemProperty -Path $reg -Name 'DisplayName' -Value 'AK820 Studio'; " ^
-  "Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.2.0'; " ^
+  "Set-ItemProperty -Path $reg -Name 'DisplayVersion' -Value '1.3.0'; " ^
   "Set-ItemProperty -Path $reg -Name 'Publisher' -Value 'Daniele Dituri'; " ^
   "Set-ItemProperty -Path $reg -Name 'InstallLocation' -Value $dest; " ^
   "Set-ItemProperty -Path $reg -Name 'DisplayIcon' -Value $ico; " ^
-  "Set-ItemProperty -Path $reg -Name 'UninstallString' -Value ('\"' + (Join-Path $dest 'Disinstalla.bat') + '\"'); " ^
+  "Set-ItemProperty -Path $reg -Name 'UninstallString' -Value ('\"' + (Join-Path $dest 'Uninstall.bat') + '\"'); " ^
   "Set-ItemProperty -Path $reg -Name 'NoModify' -Value 1 -Type DWord; " ^
   "Set-ItemProperty -Path $reg -Name 'NoRepair' -Value 1 -Type DWord; " ^
   "Write-Host 'Installato con successo in:' $dest"

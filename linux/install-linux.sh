@@ -33,7 +33,7 @@ if ! python3 -c "import PIL" >/dev/null 2>&1; then
   fi
 fi
 
-chmod +x "$SCRIPT_DIR/avvia-linux.sh"
+chmod +x "$SCRIPT_DIR/launch-linux.sh"
 
 # 3. Voce nel menu applicazioni (.desktop)
 echo "[3/3] Creazione collegamento nel menu applicazioni..."
@@ -43,14 +43,13 @@ cat > "$DESKTOP_DIR/ak820-studio.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=AK820 Studio
-Comment=Gestione RGB e Schermino TFT per AJAZZ AK820 Pro
-Exec="$SCRIPT_DIR/avvia-linux.sh"
+Comment=RGB & TFT Screen Controller for AJAZZ AK820 Pro
+Exec="$SCRIPT_DIR/launch-linux.sh"
 Icon=$APP_DIR/assets/icon.png
 Terminal=false
 Categories=Utility;HardwareSettings;
 EOF
 
 echo ""
-echo "Installazione completata!"
-echo "Scollega e ricollega la tastiera (o il dongle 2.4 GHz), poi apri 'AK820 Studio' dal menu applicazioni o esegui:"
-echo "  $SCRIPT_DIR/avvia-linux.sh"
+echo "Installation complete! Unplug and replug the keyboard/dongle, then open 'AK820 Studio' from your app menu or run:"
+echo "  $SCRIPT_DIR/launch-linux.sh"

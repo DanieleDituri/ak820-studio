@@ -20,8 +20,9 @@ A lightweight, open-source desktop app to control **RGB lighting**, **per-key LE
 - **Multifunction Rotary Knob Studio:**
   - Windows software remapping (Media, Page Scroll, Zoom, Undo/Redo, Browser Tabs, Timeline, or 21 custom actions independently for Clockwise / Counter-Clockwise / Press).
   - Quick 1-click **"Disable Standby (Knob Always Ready)"** button so turning the knob always responds on the first click.
-- **System Tray, Auto-Start & Local Profiles:**
+- **System Tray, Auto-Start, Auto-Updates & Local Profiles:**
   - Bilingual UI (**English / Italiano**) switchable from Settings.
+  - **Built-in GitHub Auto-Updater** across Windows, Linux, and macOS: notifies on new releases and supports 1-click self-update (or silent auto-update on startup).
   - Wireless standby timer, hardware debounce level (`1–5`), Gaming locks (`Win` / `Alt+F4` / `Alt+Tab`), `Fn Toggle`, and saved local profiles.
   - Windows **System Tray** icon + optional **Start automatically with Windows** in background mode.
 
@@ -34,21 +35,21 @@ Pre-built binaries for all platforms are available on the **[Releases](https://g
 ### Windows (zero console window)
 1. **Permanent Installer (`Setup.exe`, recommended):**
    Download **`AK820-Studio-Windows-Setup.exe`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases). Installs into `%LOCALAPPDATA%\Programs\AK820 Studio` (no admin rights required), adds Start Menu & Desktop shortcuts, Windows *Installed Apps* uninstaller, System Tray support, and optional auto-start with Windows.
-   *(From source, you can also run `windows\Installa_Permanente_Windows.bat`.)*
+   *(From source, you can also run `windows\Install_Windows.bat`.)*
 2. **Portable `.exe`:**
    Download **`AK820-Studio-Windows-Portable.exe`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases) and double-click — no installation, no Python required, no terminal window.
 3. **From source (Python 3.10+):**
    ```powershell
    pip install Pillow
    ```
-   Double-click **`Avvia AK820 Studio.vbs`** (silent launch with no console).
+   Double-click **`Launch AK820 Studio.vbs`** (silent launch with no console).
 
 ### Linux (native `/dev/hidraw*`, zero C dependencies)
 1. **From source (recommended):**
    ```bash
    git clone https://github.com/DanieleDituri/ak820-studio.git
    cd ak820-studio
-   chmod +x linux/install-linux.sh linux/avvia-linux.sh
+   chmod +x linux/install-linux.sh linux/launch-linux.sh
    ./linux/install-linux.sh
    ```
    The installer automatically sets up the `udev` rule (`linux/70-ajazz-ak820.rules`) for non-root access, installs Pillow via your system package manager (`apt`/`dnf`/`pacman` or `venv`), and creates an **AK820 Studio** application menu entry. Unplug and replug the keyboard/dongle afterwards.
@@ -56,7 +57,7 @@ Pre-built binaries for all platforms are available on the **[Releases](https://g
 
 ### macOS (Apple Silicon & Intel)
 1. **Pre-built `.app`:** Download **`AK820-Studio-macOS.zip`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases), extract `AK820 Studio.app`, and move it to `/Applications`.
-2. **From source:** Double-click **`macos/Avvia AK820 Studio.command`** (auto-creates `.venv` with `Pillow` and `hidapi`), or run **`macos/Crea App macOS.command`** to build a native `AK820 Studio.app` bundle.
+2. **From source:** Double-click **`macos/Launch AK820 Studio.command`** (auto-creates `.venv` with `Pillow` and `hidapi`), or run **`macos/Build macOS App.command`** to build a native `AK820 Studio.app` bundle.
 3. On first launch, grant **Input Monitoring** permission (*System Settings → Privacy & Security → Input Monitoring*).
 
 ---

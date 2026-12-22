@@ -24,6 +24,8 @@ from knob_hook import KNOB_ACTIONS, KNOB_PRESETS, KNOB_REMAPPER
 import protocol
 import screen_gen
 from tray_win32 import is_autostart_enabled, set_autostart
+import updater
+from version import APP_VERSION, RELEASES_PAGE_URL
 
 
 def _resolve_static_dir() -> Path:
@@ -85,6 +87,75 @@ _PREVIEW_LOCK = threading.Lock()
 _LAST_FRAMES: list[tuple[Any, int]] = []
 _LAST_PREVIEW_URL: str = ""
 
+# Update cache + shutdown hook registered by app.py
+_UPDATE_LOCK = threading.Lock()
+_UPDATE_CACHE: Optional[dict[str, Any]] = None
+_ON_RESTART_REQUEST: Optional[Any] = None
+
+
+def set_restart_callback(cb: Any) -> None:
+    global _ON_RESTART_REQUEST
+    _ON_RESTART_REQUEST = cb
+
+
+def get_cached_update() -> Optional[dict[str, Any]]:
+    with _UPDATE_LOCK:
+        return dict(_UPDATE_CACHE) if _UPDATE_CACHE else None
+
+
+def check_updates_now(auto_install_if_enabled: bool = False) -> dict[str, Any]:
+    global _UPDATE_CACHE
+    info = updater.check_for_updates()
+    with _UPDATE_LOCK:
+        _UPDATE_CACHE = info
+    if auto_install_if_enabled and info.get("update_available") and info.get("can_self_update"):
+        st = _load_state()
+        if st.get("auto_install_updates", False):
+            _start_self_update_thread(info)
+    return info
+
+
+def _start_self_update_thread(info: dict[str, Any]) -> None:
+    def worker() -> None:
+        try:
+            _set_task(
+                running=True,
+                kind="update",
+                percent=2,
+                message="Preparazione aggiornamento...",
+                error=None,
+                done=False,
+            )
+
+            def trigger_exit() -> None:
+                def delayed() -> None:
+                    import time
+
+                    time.sleep(1.0)
+                    if _ON_RESTART_REQUEST:
+                        _ON_RESTART_REQUEST()
+                    else:
+                        os._exit(0)
+
+                threading.Thread(target=delayed, daemon=True).start()
+
+            updater.apply_update(
+                info,
+                on_progress=lambda pct, msg: _set_task(percent=pct, message=msg),
+                on_request_restart=trigger_exit,
+            )
+            _set_task(
+                running=False,
+                percent=100,
+                message="Aggiornamento scaricato! Riavvio in corso...",
+                done=True,
+                error=None,
+            )
+        except Exception as exc:
+            _set_task(running=False, error=str(exc), message=str(exc), done=True)
+
+    threading.Thread(target=worker, daemon=True).start()
+
 
 def _set_task(**kwargs: Any) -> None:
     with _TASK_LOCK:
@@ -100,6 +171,8 @@ def _load_state() -> dict[str, Any]:
     defaults: dict[str, Any] = {
         "language": "it",
         "keep_in_tray": False,
+        "auto_check_updates": True,
+        "auto_install_updates": False,
         "lighting": {
             "mode": 0x0B,
             "color": "#00E5FF",
@@ -277,6 +350,10 @@ class AK820Handler(BaseHTTPRequestHandler):
             st = _load_state()
             self._send_json(
                 {
+                    "version": APP_VERSION,
+                    "releases_url": RELEASES_PAGE_URL,
+                    "install_kind": updater.detect_install_kind(),
+                    "update_info": get_cached_update(),
                     "modes": protocol.LIGHTING_MODES,
                     "keys": protocol.AK820_KEYS,
                     "knob_actions": KNOB_ACTIONS,
@@ -294,6 +371,22 @@ class AK820Handler(BaseHTTPRequestHandler):
                     },
                 }
             )
+            return
+
+        if path == "/api/update/check":
+            try:
+                info = check_updates_now(auto_install_if_enabled=False)
+                self._send_json(info)
+            except Exception as exc:
+                self._send_json(
+                    {
+                        "ok": False,
+                        "current_version": APP_VERSION,
+                        "update_available": False,
+                        "error": str(exc),
+                    },
+                    status=200,
+                )
             return
 
         if path == "/api/status":
@@ -568,6 +661,10 @@ class AK820Handler(BaseHTTPRequestHandler):
                     st["language"] = lang if lang in ("it", "en") else "it"
                 if "keep_in_tray" in body:
                     st["keep_in_tray"] = bool(body.get("keep_in_tray", False))
+                if "auto_check_updates" in body:
+                    st["auto_check_updates"] = bool(body.get("auto_check_updates", True))
+                if "auto_install_updates" in body:
+                    st["auto_install_updates"] = bool(body.get("auto_install_updates", False))
                 autostart_val = is_autostart_enabled()
                 if "autostart" in body and sys.platform == "win32":
                     autostart_val = set_autostart(bool(body.get("autostart", False)))
@@ -577,9 +674,35 @@ class AK820Handler(BaseHTTPRequestHandler):
                         "ok": True,
                         "language": st["language"],
                         "keep_in_tray": st.get("keep_in_tray", False),
+                        "auto_check_updates": st.get("auto_check_updates", True),
+                        "auto_install_updates": st.get("auto_install_updates", False),
                         "autostart": autostart_val,
                     }
                 )
+                return
+
+            if path == "/api/update/install":
+                if _get_task().get("running"):
+                    self._send_json({"ok": False, "error": "Un'operazione è già in corso."}, status=409)
+                    return
+                info = get_cached_update()
+                if not info or not info.get("update_available"):
+                    info = check_updates_now(auto_install_if_enabled=False)
+                if not info.get("update_available"):
+                    self._send_json({"ok": False, "error": "Hai già l'ultima versione installata."}, status=400)
+                    return
+                if not info.get("can_self_update"):
+                    self._send_json(
+                        {
+                            "ok": False,
+                            "error": "Auto-aggiornamento non disponibile per questa installazione. Scarica la release da GitHub.",
+                            "release_url": info.get("release_url"),
+                        },
+                        status=400,
+                    )
+                    return
+                _start_self_update_thread(info)
+                self._send_json({"ok": True, "started": True, "version": info.get("latest_version")})
                 return
 
             self._send_json({"ok": False, "error": "Endpoint non trovato."}, status=404)

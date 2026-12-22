@@ -14,7 +14,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "  $sc = $ws.CreateShortcut((Join-Path $dir 'AK820 Studio.lnk')); " ^
   "  if (Test-Path $exe) { $sc.TargetPath = $exe; $sc.Arguments = ''; } " ^
   "  elseif ($pyw) { $sc.TargetPath = $pyw; $sc.Arguments = '\"' + (Join-Path $root 'app.py') + '\"'; } " ^
-  "  else { $sc.TargetPath = 'wscript.exe'; $sc.Arguments = '\"' + (Join-Path $root 'Avvia AK820 Studio.vbs') + '\"'; }; " ^
+  "  else { $sc.TargetPath = 'wscript.exe'; $sc.Arguments = '\"' + (Join-Path $root 'Launch AK820 Studio.vbs') + '\"'; }; " ^
   "  $sc.WorkingDirectory = $root; " ^
   "  if (Test-Path $icon) { $sc.IconLocation = $icon }; " ^
   "  $sc.Description = 'AK820 Studio - Gestione RGB e Schermino AJAZZ AK820 Pro'; " ^

@@ -43,6 +43,19 @@
       </div>
     </header>
 
+    <!-- Update Notification Banner -->
+    <div id="update-banner" class="update-banner hidden">
+      <div class="update-banner-left">
+        <span>🚀</span>
+        <strong id="update-banner-text">Nuova versione disponibile!</strong>
+      </div>
+      <div class="update-banner-actions">
+        <a id="update-banner-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener" data-i18n="upd_notes">Note di rilascio</a>
+        <button id="btn-banner-update" class="btn btn-primary" data-i18n="btn_update_now">⬇️ Aggiorna Ora</button>
+        <button id="btn-banner-close" class="btn btn-icon" title="Chiudi">✕</button>
+      </div>
+    </div>
+
     <!-- Main Body -->
     <div class="main-layout">
       <!-- Sidebar Navigation -->
@@ -623,6 +636,44 @@
                 <button id="btn-save-profile" class="btn btn-secondary" data-i18n="btn_save">💾 Salva</button>
               </div>
               <div id="profiles-list" class="profiles-list"></div>
+
+              <hr class="divider" style="margin: 18px 0;" />
+
+              <div class="card-title" data-i18n="upd_title">Aggiornamenti Automatici (GitHub)</div>
+              <div class="upd-meta-row">
+                <span><span data-i18n="upd_current">Versione attuale:</span> <strong id="upd-cur-ver">v1.3.0</strong></span>
+                <span id="upd-status-badge" class="badge-val" data-i18n="upd_idle">Pronto</span>
+              </div>
+
+              <div class="switch-list" style="margin-top: 10px; margin-bottom: 12px;">
+                <label class="switch-row">
+                  <div>
+                    <strong data-i18n="upd_autocheck_t">Controlla aggiornamenti all'avvio</strong>
+                    <span data-i18n="upd_autocheck_d">Mostra una notifica quando esce una nuova release su GitHub</span>
+                  </div>
+                  <input type="checkbox" id="upd-autocheck" checked />
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong data-i18n="upd_autoinstall_t">Aggiorna automaticamente all'avvio</strong>
+                    <span data-i18n="upd_autoinstall_d">Scarica e installa da sola le nuove versioni senza chiedere</span>
+                  </div>
+                  <input type="checkbox" id="upd-autoinstall" />
+                </label>
+              </div>
+
+              <div class="chip-row">
+                <button id="btn-check-update" class="btn btn-secondary" data-i18n="btn_check_update">🔄 Controlla Aggiornamenti</button>
+                <button id="btn-install-update" class="btn btn-primary hidden" data-i18n="btn_update_now">⬇️ Aggiorna Ora</button>
+              </div>
+
+              <div id="update-progress-wrap" class="progress-card hidden">
+                <div class="progress-info">
+                  <span id="update-progress-msg">Download...</span>
+                  <strong id="update-progress-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div id="update-progress-bar" class="progress-fill"></div></div>
+              </div>
             </div>
           </div>
         </section>

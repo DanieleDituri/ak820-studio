@@ -29,6 +29,8 @@ jobs:
             --hidden-import "hid_win32" `
             --hidden-import "knob_hook" `
             --hidden-import "tray_win32" `
+            --hidden-import "updater" `
+            --hidden-import "version" `
             app.py
       - name: Build Windows Permanent Installer (Inno Setup)
         shell: pwsh
@@ -60,6 +62,8 @@ jobs:
             --hidden-import "hid_linux" \
             --hidden-import "knob_hook" \
             --hidden-import "tray_win32" \
+            --hidden-import "updater" \
+            --hidden-import "version" \
             app.py
           mkdir -p release-linux
           cp dist/ak820-studio-linux release-linux/
@@ -89,6 +93,8 @@ jobs:
             --hidden-import "hid" \
             --hidden-import "knob_hook" \
             --hidden-import "tray_win32" \
+            --hidden-import "updater" \
+            --hidden-import "version" \
             app.py
           cd dist && zip -r ../AK820-Studio-macOS.zip "AK820 Studio.app"
       - uses: actions/upload-artifact@v4

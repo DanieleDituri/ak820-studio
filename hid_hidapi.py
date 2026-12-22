@@ -25,7 +25,7 @@ def _import_hid() -> Any:
         return hid
     except ImportError as exc:
         raise RuntimeError(
-            "Libreria 'hidapi' mancante su macOS. Esegui './macos/Avvia AK820 Studio.command' "
+            "Libreria 'hidapi' mancante su macOS. Esegui './macos/Launch AK820 Studio.command' "
             "oppure installala con: pip install hidapi"
         ) from exc
 

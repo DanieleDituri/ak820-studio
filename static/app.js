@@ -194,6 +194,24 @@ const I18N = {
     toast_prof_saved: "Profilo salvato!",
     toast_prof_loaded: "Profilo caricato e applicato!",
     toast_prof_deleted: "Profilo eliminato.",
+    upd_title: "Aggiornamenti Automatici (GitHub)",
+    upd_current: "Versione attuale:",
+    upd_idle: "Pronto",
+    upd_checking: "Controllo...",
+    upd_up_to_date: "Aggiornata",
+    upd_avail_short: "Nuova versione:",
+    upd_banner_prefix: "Nuova versione disponibile:",
+    upd_notes: "Note di rilascio",
+    btn_update_now: "⬇️ Aggiorna Ora",
+    btn_check_update: "🔄 Controlla Aggiornamenti",
+    upd_autocheck_t: "Controlla aggiornamenti all'avvio",
+    upd_autocheck_d: "Mostra una notifica quando esce una nuova release su GitHub",
+    upd_autoinstall_t: "Aggiorna automaticamente all'avvio",
+    upd_autoinstall_d: "Scarica e installa da sola le nuove versioni senza chiedere",
+    toast_upd_latest: "Hai già l'ultima versione di AK820 Studio!",
+    toast_upd_avail: "Nuova versione disponibile:",
+    toast_upd_pref: "Preferenze aggiornamenti salvate!",
+    toast_upd_starting: "Download e installazione aggiornamento avviati...",
   },
   en: {
     app_subtitle: "AJAZZ AK820 Pro • RGB & TFT Screen Controller",
@@ -382,14 +400,36 @@ const I18N = {
     toast_prof_saved: "Profile saved!",
     toast_prof_loaded: "Profile loaded and applied!",
     toast_prof_deleted: "Profile deleted.",
+    upd_title: "Automatic Updates (GitHub)",
+    upd_current: "Current version:",
+    upd_idle: "Ready",
+    upd_checking: "Checking...",
+    upd_up_to_date: "Up to date",
+    upd_avail_short: "New version:",
+    upd_banner_prefix: "New version available:",
+    upd_notes: "Release notes",
+    btn_update_now: "⬇️ Update Now",
+    btn_check_update: "🔄 Check for Updates",
+    upd_autocheck_t: "Check for updates on startup",
+    upd_autocheck_d: "Show a notification when a new GitHub release is published",
+    upd_autoinstall_t: "Auto-update silently on startup",
+    upd_autoinstall_d: "Automatically download and install new releases",
+    toast_upd_latest: "You are already running the latest version of AK820 Studio!",
+    toast_upd_avail: "New version available:",
+    toast_upd_pref: "Update preferences saved!",
+    toast_upd_starting: "Downloading and installing update...",
   },
 };
 
 const app = {
   lang: localStorage.getItem("ak820_lang") || "it",
   platform: "win32",
+  version: "1.3.0",
   autostart: false,
   keepInTray: false,
+  autoCheckUpdates: true,
+  autoInstallUpdates: false,
+  updateInfo: null,
   modes: [],
   keys: [],
   knobActions: [],
@@ -446,6 +486,7 @@ function applyLanguage() {
   syncKnobUI();
   syncSystemControlsFromState();
   renderProfiles();
+  renderUpdateUI();
   if (app.device) renderDeviceStatus(app.device);
 }
 
@@ -492,7 +533,9 @@ async function init() {
   app.knobActions = meta.knob_actions || [];
   app.knobPresets = meta.knob_presets || {};
   app.platform = meta.platform || "win32";
+  app.version = meta.version || "1.3.0";
   app.autostart = !!meta.autostart;
+  app.updateInfo = meta.update_info || null;
   if (meta.knob_status) Object.assign(app.knob, meta.knob_status);
 
   if (meta.state) {
@@ -501,6 +544,8 @@ async function init() {
       localStorage.setItem("ak820_lang", app.lang);
     }
     app.keepInTray = !!meta.state.keep_in_tray;
+    app.autoCheckUpdates = meta.state.auto_check_updates !== false;
+    app.autoInstallUpdates = !!meta.state.auto_install_updates;
     if (meta.state.lighting) Object.assign(app.lighting, meta.state.lighting);
     if (meta.state.per_key) Object.assign(app.perKey, meta.state.per_key);
     if (meta.state.knob) Object.assign(app.knob, meta.state.knob);
@@ -513,10 +558,14 @@ async function init() {
   buildScreenUI();
   buildKnobUI();
   buildSystemUI();
+  buildUpdateUI();
   applyLanguage();
 
   await refreshDeviceStatus();
   setInterval(() => refreshDeviceStatus(true), 8000);
+  if (app.autoCheckUpdates && !app.updateInfo) {
+    checkForUpdates(true);
+  }
   requestAnimationFrame(animateRgbPreview);
 }
 
@@ -1537,6 +1586,108 @@ function renderProfiles() {
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- AUTO-UPDATER ---------- */
+
+function buildUpdateUI() {
+  $("#upd-cur-ver").textContent = `v${app.version}`;
+  $("#upd-autocheck").checked = !!app.autoCheckUpdates;
+  $("#upd-autoinstall").checked = !!app.autoInstallUpdates;
+
+  $("#upd-autocheck").addEventListener("change", async (e) => {
+    app.autoCheckUpdates = e.target.checked;
+    try {
+      await apiPost("/api/preferences", { auto_check_updates: app.autoCheckUpdates });
+      toast(t("toast_upd_pref"));
+    } catch (err) {
+      toast(err.message, "err");
+    }
+  });
+
+  $("#upd-autoinstall").addEventListener("change", async (e) => {
+    app.autoInstallUpdates = e.target.checked;
+    try {
+      await apiPost("/api/preferences", { auto_install_updates: app.autoInstallUpdates });
+      toast(t("toast_upd_pref"));
+    } catch (err) {
+      toast(err.message, "err");
+    }
+  });
+
+  $("#btn-check-update").addEventListener("click", () => checkForUpdates(false));
+  $("#btn-install-update").addEventListener("click", startSelfUpdate);
+  $("#btn-banner-update").addEventListener("click", startSelfUpdate);
+  $("#btn-banner-close").addEventListener("click", () => $("#update-banner").classList.add("hidden"));
+  renderUpdateUI();
+}
+
+function renderUpdateUI() {
+  const curEl = $("#upd-cur-ver");
+  if (!curEl) return;
+  curEl.textContent = `v${app.version}`;
+
+  const info = app.updateInfo;
+  const banner = $("#update-banner");
+  const badge = $("#upd-status-badge");
+  const installBtn = $("#btn-install-update");
+  const bannerBtn = $("#btn-banner-update");
+
+  if (!info || info.ok === false) {
+    badge.textContent = t("upd_idle");
+    banner.classList.add("hidden");
+    installBtn.classList.add("hidden");
+    return;
+  }
+
+  if (info.update_available) {
+    const verLabel = `v${info.latest_version}`;
+    badge.textContent = `${t("upd_avail_short")} ${verLabel}`;
+    $("#update-banner-text").textContent = `${t("upd_banner_prefix")} ${verLabel} (v${app.version})`;
+    $("#update-banner-link").href = info.release_url || "#";
+    banner.classList.remove("hidden");
+    const canSelf = !!info.can_self_update;
+    installBtn.classList.toggle("hidden", !canSelf);
+    bannerBtn.classList.toggle("hidden", !canSelf);
+  } else {
+    badge.textContent = t("upd_up_to_date");
+    banner.classList.add("hidden");
+    installBtn.classList.add("hidden");
+  }
+}
+
+async function checkForUpdates(silent = false) {
+  const badge = $("#upd-status-badge");
+  if (badge) badge.textContent = t("upd_checking");
+  try {
+    const info = await apiGet("/api/update/check");
+    app.updateInfo = info;
+    renderUpdateUI();
+    if (!silent) {
+      if (info.ok === false) {
+        toast(info.error || "Update check failed", "err");
+      } else if (info.update_available) {
+        toast(`${t("toast_upd_avail")} v${info.latest_version}`);
+      } else {
+        toast(t("toast_upd_latest"));
+      }
+    }
+  } catch (e) {
+    if (!silent) toast(e.message, "err");
+  }
+}
+
+async function startSelfUpdate() {
+  try {
+    await apiPost("/api/update/install", {});
+    toast(t("toast_upd_starting"));
+    // Switch to Settings tab or show progress bar right there
+    $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "system"));
+    $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-system"));
+    startProgressPolling("update");
+  } catch (e) {
+    toast(e.message, "err");
+  }
 }
 
 init();

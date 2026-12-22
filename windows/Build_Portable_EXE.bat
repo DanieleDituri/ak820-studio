@@ -17,6 +17,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --hidden-import "hid_win32" ^
   --hidden-import "knob_hook" ^
   --hidden-import "tray_win32" ^
+  --hidden-import "updater" ^
+  --hidden-import "version" ^
   app.py
 
 if exist "dist\AK820 Studio.exe" (

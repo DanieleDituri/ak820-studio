@@ -1118,3 +1118,40 @@ input[type="color"] {
   border-color: rgba(0, 229, 255, 0.3);
 }
 
+/* Update Notification Banner */
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 22px;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(124, 92, 255, 0.22));
+  border-bottom: 1px solid rgba(0, 229, 255, 0.35);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.update-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.update-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upd-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.upd-meta-row strong {
+  color: var(--text);
+}
+
+

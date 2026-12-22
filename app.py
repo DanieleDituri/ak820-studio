@@ -164,6 +164,26 @@ def main() -> None:
 
     def request_exit() -> None:
         stop_event.set()
+        with win_lock:
+            p = active_proc[0]
+        if p is not None and p.poll() is None:
+            try:
+                p.terminate()
+            except Exception:
+                pass
+
+    server.set_restart_callback(request_exit)
+
+    # Background update check on startup (if enabled)
+    def bg_update_check() -> None:
+        try:
+            st = server._load_state()
+            if st.get("auto_check_updates", True):
+                server.check_updates_now(auto_install_if_enabled=True)
+        except Exception:
+            pass
+
+    threading.Thread(target=bg_update_check, daemon=True).start()
 
     tray: WindowsTrayIcon | None = None
     if sys.platform == "win32":
