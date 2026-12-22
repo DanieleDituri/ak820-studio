@@ -15,6 +15,8 @@ Applicazione desktop leggera, open-source e **100% in italiano** per gestire **c
   - **Testo / Banner animato** personalizzabile con scorrimento automatico.
   - **Editor Pixel Art 16×16** con modalità specchio.
   - **Sincronizzazione Ora e Data** del PC sullo schermino in 1 clic.
+- **Lingua Italiano / English:** cambio lingua istantaneo dalle impostazioni dell'app.
+- **Rotella Multifunzione (Knob Studio):** rimappatura software su Windows (Media, Scroll, Zoom, Undo/Redo, Schede Browser, Timeline o azioni personalizzate per Orario / Antiorario / Pressione) + pulsante rapido per disattivare lo standby wireless e avere la rotella sempre pronta.
 - **Tastiera & Profili:** timer standby wireless, debounce (`1–5`), blocco `Win` / `Alt+F4` / `Alt+Tab`, `Fn Toggle` e salvataggio profili locali.
 
 ---

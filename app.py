@@ -17,6 +17,7 @@ import threading
 import time
 import webbrowser
 
+from knob_hook import KNOB_REMAPPER
 from server import create_server
 
 
@@ -91,6 +92,7 @@ def main() -> None:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
+            KNOB_REMAPPER.stop()
             srv.shutdown()
         return
 
@@ -122,6 +124,7 @@ def main() -> None:
         except KeyboardInterrupt:
             pass
         finally:
+            KNOB_REMAPPER.stop()
             srv.shutdown()
     else:
         webbrowser.open(url)
@@ -129,6 +132,7 @@ def main() -> None:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
+            KNOB_REMAPPER.stop()
             srv.shutdown()
 
 

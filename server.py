@@ -20,6 +20,7 @@ from typing import Any, Optional
 from urllib.parse import urlparse
 
 from hid_transport import ConnectionMode, enumerate_ajazz_devices, open_ajazz_session
+from knob_hook import KNOB_ACTIONS, KNOB_PRESETS, KNOB_REMAPPER
 import protocol
 import screen_gen
 
@@ -84,12 +85,8 @@ def _get_task() -> dict[str, Any]:
 
 
 def _load_state() -> dict[str, Any]:
-    if STATE_FILE.exists():
-        try:
-            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-    return {
+    defaults: dict[str, Any] = {
+        "language": "it",
         "lighting": {
             "mode": 0x0B,
             "color": "#00E5FF",
@@ -102,6 +99,13 @@ def _load_state() -> dict[str, Any]:
             "brightness": 5,
             "colors": {},
         },
+        "knob": {
+            "enabled": False,
+            "preset": "default",
+            "cw": "vol_up",
+            "ccw": "vol_down",
+            "press": "vol_mute",
+        },
         "system": {
             "disable_win": False,
             "disable_alt_f4": False,
@@ -112,6 +116,14 @@ def _load_state() -> dict[str, Any]:
         },
         "profiles": [],
     }
+    if STATE_FILE.exists():
+        try:
+            loaded = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                defaults.update(loaded)
+        except Exception:
+            pass
+    return defaults
 
 
 def _save_state(state: dict[str, Any]) -> None:
@@ -249,11 +261,16 @@ class AK820Handler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == "/api/meta":
+            st = _load_state()
             self._send_json(
                 {
                     "modes": protocol.LIGHTING_MODES,
                     "keys": protocol.AK820_KEYS,
-                    "state": _load_state(),
+                    "knob_actions": KNOB_ACTIONS,
+                    "knob_presets": KNOB_PRESETS,
+                    "knob_status": KNOB_REMAPPER.get_config(),
+                    "platform": sys.platform,
+                    "state": st,
                     "screen": {
                         "width": protocol.SCREEN_WIDTH,
                         "height": protocol.SCREEN_HEIGHT,
@@ -509,6 +526,35 @@ class AK820Handler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "profiles": st["profiles"]})
                 return
 
+            if path == "/api/knob":
+                enabled = bool(body.get("enabled", False))
+                preset = str(body.get("preset", "custom"))
+                cw = str(body.get("cw", "vol_up"))
+                ccw = str(body.get("ccw", "vol_down"))
+                press = str(body.get("press", "vol_mute"))
+                cfg = KNOB_REMAPPER.configure(enabled=enabled, preset=preset, cw=cw, ccw=ccw, press=press)
+                st = _load_state()
+                st["knob"] = {
+                    "enabled": cfg["enabled"],
+                    "preset": cfg["preset"],
+                    "cw": cfg["cw"],
+                    "ccw": cfg["ccw"],
+                    "press": cfg["press"],
+                }
+                _save_state(st)
+                self._send_json({"ok": True, "knob": cfg})
+                return
+
+            if path == "/api/preferences":
+                lang = str(body.get("language", "it")).lower()
+                if lang not in ("it", "en"):
+                    lang = "it"
+                st = _load_state()
+                st["language"] = lang
+                _save_state(st)
+                self._send_json({"ok": True, "language": lang})
+                return
+
             self._send_json({"ok": False, "error": "Endpoint non trovato."}, status=404)
 
         except Exception as exc:
@@ -518,4 +564,18 @@ class AK820Handler(BaseHTTPRequestHandler):
 
 
 def create_server(host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
+    # Restore saved software knob remapping if enabled
+    try:
+        st = _load_state()
+        kb = st.get("knob") or {}
+        if kb.get("enabled"):
+            KNOB_REMAPPER.configure(
+                enabled=True,
+                preset=str(kb.get("preset", "custom")),
+                cw=str(kb.get("cw", "vol_up")),
+                ccw=str(kb.get("ccw", "vol_down")),
+                press=str(kb.get("press", "vol_mute")),
+            )
+    except Exception:
+        pass
     return ThreadingHTTPServer((host, port), AK820Handler)

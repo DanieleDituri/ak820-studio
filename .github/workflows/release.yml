@@ -26,6 +26,7 @@ jobs:
             --icon "assets/icon.ico" `
             --add-data "static;static" `
             --hidden-import "hid_win32" `
+            --hidden-import "knob_hook" `
             app.py
       - uses: actions/upload-artifact@v4
         with:
@@ -89,13 +90,21 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Create GitHub Release
+      - name: Create or Update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            artifacts/windows-portable/AK820-Studio-Windows-Portable.exe \
-            artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz \
-            artifacts/macos-app/AK820-Studio-macOS.zip \
-            --title "AK820 Studio ${GITHUB_REF_NAME}" \
-            --notes "Build portable per Windows (senza terminale), Linux e macOS per AJAZZ AK820 Pro."
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" \
+              artifacts/windows-portable/AK820-Studio-Windows-Portable.exe \
+              artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz \
+              artifacts/macos-app/AK820-Studio-macOS.zip \
+              --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              artifacts/windows-portable/AK820-Studio-Windows-Portable.exe \
+              artifacts/linux-portable/AK820-Studio-Linux-Portable.tar.gz \
+              artifacts/macos-app/AK820-Studio-macOS.zip \
+              --title "AK820 Studio ${GITHUB_REF_NAME}" \
+              --notes "Build portable per Windows (senza terminale), Linux e macOS per AJAZZ AK820 Pro."
+          fi

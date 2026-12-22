@@ -1,4 +1,4 @@
-/* AK820 Studio — Frontend Controller */
+/* AK820 Studio — Frontend Controller (IT / EN + RGB + Per-Key + TFT + Knob) */
 
 const SWATCHES = [
   "#FFFFFF", "#00E5FF", "#3B82F6", "#7C5CFF",
@@ -6,17 +6,379 @@ const SWATCHES = [
   "#22D38A", "#00FF66", "#FF66C4", "#A855F7"
 ];
 
-const RESPONSE_LABELS = {
-  1: "Livello 1 (2–3 ms)",
-  2: "Livello 2 (5–6 ms)",
-  3: "Livello 3 (8–9 ms)",
-  4: "Livello 4 (13–14 ms)",
-  5: "Livello 5 (17–18 ms)",
+const I18N = {
+  it: {
+    app_subtitle: "AJAZZ AK820 Pro • Controllo RGB & Schermino TFT",
+    status_searching: "Ricerca tastiera...",
+    btn_quick_clock: "🕒 Sincronizza Ora",
+    btn_refresh_title: "Ricerca dispositivo",
+    nav_rgb: "Effetti RGB",
+    nav_perkey: "Tasto per Tasto",
+    nav_screen: "Schermino TFT",
+    nav_knob: "Rotella",
+    nav_system: "Impostazioni & Profili",
+    hint_title: "Suggerimento",
+    hint_default: "Connessione automatica via USB-C o dongle 2.4 GHz.",
+    hint_usb: "Modalità USB cablata: tutte le funzioni (incluso schermino GIF ad alta velocità) sono attive.",
+    hint_24g_sleep: "Ricevitore 2.4 GHz collegato, tastiera in standby: premi un tasto per svegliarla prima di inviare comandi.",
+    hint_24g_ok: "Connessa via dongle 2.4 GHz. RGB e orologio sono istantanei; per GIF lunghe sullo schermino usa il cavo USB-C.",
+    hint_bt: "In Bluetooth la tastiera non accetta comandi RGB/Schermino. Passa al dongle 2.4 GHz o al cavo USB-C.",
+    hint_none: "Collega la AJAZZ AK820 Pro tramite cavo USB-C o ricevitore 2.4 GHz e premi Aggiorna.",
+    conn_usb: "Connessa • Cavo USB",
+    conn_24g_sleep: "2.4 GHz • In standby",
+    conn_24g_ok: "Connessa • 2.4 GHz",
+    conn_bt: "Solo Bluetooth (non configurabile)",
+    conn_none: "Tastiera non trovata",
+    rgb_title: "Illuminazione RGB",
+    rgb_desc: "Scegli tra i 20 effetti integrati, regola colore, luminosità, velocità e direzione.",
+    rgb_live_apply: "Applica subito",
+    btn_apply_rgb: "Applica RGB",
+    knob_tooltip: "Rotella Volume",
+    rgb_modes_title: "Effetti Integrati",
+    rgb_params_title: "Parametri Effetto",
+    lbl_color: "Colore",
+    lbl_rainbow: "Arcobaleno",
+    lbl_brightness: "Luminosità",
+    lbl_contrast: "Contrasto",
+    lbl_speed: "Velocità Animazione",
+    lbl_direction: "Direzione",
+    dir_right: "→ Destra",
+    dir_left: "← Sinistra",
+    dir_down: "↓ Giù",
+    dir_up: "↑ Su",
+    pk_title: "Colori Tasto per Tasto",
+    pk_desc: "Clicca o trascina sui tasti per dipingere ogni LED individualmente.",
+    btn_apply_kb: "Applica sulla Tastiera",
+    pk_tool: "Strumento",
+    tool_brush: "🖌️ Pennello",
+    tool_eraser: "🧹 Spegni",
+    tool_eyedropper: "💉 Preleva",
+    tool_bucket: "🪣 Tutti",
+    pk_active_color: "Colore attivo",
+    pk_paint_zone: "Dipingi zona",
+    zone_arrows: "Frecce",
+    zone_numbers: "Numeri",
+    zone_mods: "Modificatori",
+    pk_presets: "Preset Rapidi",
+    preset_gradient: "🌈 Gradiente Neon",
+    preset_rainbow: "✨ Righe Arcobaleno",
+    preset_ice: "❄️ Ghiaccio",
+    preset_fire: "🔥 Lava",
+    preset_white: "⚪ Bianco Puro",
+    preset_off: "⚫ Spegni Tutti",
+    scr_title: 'Schermino TFT 0.85" (128×128)',
+    scr_desc: "Carica immagini, GIF animate, animazioni procedurali, testi o pixel art direttamente sullo schermo.",
+    btn_sync_clock: "🕒 Sincronizza Orologio",
+    btn_upload_screen: "⬆️ Carica sullo Schermino",
+    scr_preview_title: "Anteprima Dal Vivo (128×128)",
+    scr_placeholder: "Carica un file o scegli un'animazione",
+    scr_frames: "Fotogrammi",
+    scr_size: "Dimensione",
+    scr_slot: "Slot Immagine",
+    slot_1: "Slot 1 (Principale)",
+    scr_wireless_note: "Connessione 2.4 GHz rilevata: il caricamento wireless usa pacchetti da 28 byte ed è più lento. Per GIF con molti fotogrammi è consigliato collegare il cavo USB-C.",
+    sub_media: "🖼️ Immagine / GIF",
+    sub_proc: "🌌 Animazioni",
+    sub_text: "✍️ Testo / Banner",
+    dz_title: "Trascina qui un'immagine o una GIF animata",
+    dz_sub: "oppure clicca per scegliere dal PC (PNG, JPG, WebP, GIF)",
+    dz_loaded: "File caricato:",
+    media_fit: "Adattamento",
+    fit_cover: "Riempi (ritaglia bordi)",
+    fit_contain: "Contieni (mantieni tutto)",
+    fit_stretch: "Allunga a 128×128",
+    media_bg: "Sfondo (trasparenza / bordi)",
+    media_speed: "Velocità GIF",
+    media_maxframes: "Max Fotogrammi",
+    proc_fire: "🔥 Fuoco",
+    proc_eq: "🎵 Equalizzatore",
+    proc_rings: "🌀 Cerchi Neon",
+    proc_c1: "Colore Primario",
+    proc_c2: "Colore Secondario",
+    proc_bg: "Sfondo",
+    proc_fps: "Fluidità (FPS)",
+    btn_gen_proc: "Genera Anteprima Animazione",
+    txt_title_lbl: "Testo Principale (scorre automaticamente se lungo)",
+    txt_sub_lbl: "Sottotitolo (opzionale)",
+    txt_c1: "Colore Testo",
+    txt_c2: "Colore Sottotitolo / Bordo",
+    btn_gen_text: "Genera Anteprima Testo",
+    px_draw: "✏️ Disegna",
+    px_erase: "🧹 Cancella",
+    px_mirror: "Specchio",
+    px_fill: "🪣 Riempi",
+    px_clear: "🗑️ Pulisci",
+    btn_gen_pixel: "Aggiorna Anteprima Pixel Art",
+    knob_title: "Rotella Multifunzione",
+    knob_desc: "Personalizza le azioni della rotella (orario, antiorario, pressione) e gestisci lo standby wireless.",
+    knob_state_default: "Volume Hardware",
+    knob_state_active: "Rimappatura Attiva",
+    btn_apply_knob: "Applica Funzioni Rotella",
+    knob_remap_title: "Funzioni Rotella (Modalità Software Windows)",
+    knob_cw_short: "Orario:",
+    knob_ccw_short: "Antiorario:",
+    knob_press_short: "Pressione:",
+    knob_presets_lbl: "Preset Rapidi",
+    kp_default: "🔊 Volume (Default)",
+    kp_media: "🎵 Media",
+    kp_scroll: "🖱️ Scroll Pagina",
+    kp_edit: "↩️ Undo / Redo",
+    kp_tabs: "📑 Schede Browser",
+    knob_cw_lbl: "↻ Rotazione Oraria (destra)",
+    knob_ccw_lbl: "↺ Rotazione Antioraria (sinistra)",
+    knob_press_lbl: "⏎ Pressione Rotella (clic)",
+    knob_win_only: "La rimappatura software della rotella è attiva su Windows (il firmware stock della AK820 Pro non espone la rotella nella tabella tasti hardware).",
+    knob_standby_title: "Standby Wireless & Risveglio Rotella",
+    knob_hw_limit_title: "Perché in standby la rotella non risveglia la tastiera?",
+    knob_hw_limit_body: "Nel firmware originale della AJAZZ AK820 Pro, quando la tastiera entra in standby wireless (1 / 5 / 30 min), il chip spegne l'encoder rotativo e riattiva la tastiera solo alla pressione di un tasto: nessun software può cambiare questa logica interna dell'MCU.",
+    knob_solution_title: "Soluzione immediata: Rotella sempre pronta",
+    knob_solution_body: "Impostando lo standby automatico su Mai, la tastiera resta sempre attiva e girando la rotella in qualsiasi momento il volume (o la funzione scelta) risponde istantaneamente al primo scatto.",
+    btn_keep_awake: "⚡ Disattiva Standby (Rotella Sempre Attiva)",
+    btn_sleep_30: "⏱️ Standby 30 min",
+    knob_fn_title: "Scorciatoia Hardware Integrata",
+    knob_fn_body: "Premi Fn + Pressione Rotella sulla tastiera per passare dal controllo Volume/Funzione al menu integrato dello schermino TFT (effetti, colori, luminosità, lingua dello schermo).",
+    knob_bg_note: "Nota: le funzioni personalizzate della rotella rimangono attive finché AK820 Studio è aperto. Chiudendo l'app, la rotella torna automaticamente a Volume + / − / Muto.",
+    sys_title: "Impostazioni Tastiera & Profili",
+    sys_desc: "Configura lingua dell'app, standby wireless, debounce, blocchi gaming e salva i tuoi preset.",
+    btn_save_kb: "Salva sulla Tastiera",
+    sys_hw_title: "Lingua App, Hardware & Gaming",
+    lbl_language: "Lingua Interfaccia / Language",
+    sys_sleep_lbl: "Standby automatico (batteria)",
+    sleep_0: "Mai (sempre accesa — rotella sempre pronta)",
+    sleep_1: "Dopo 1 minuto",
+    sleep_2: "Dopo 5 minuti (predefinito)",
+    sleep_3: "Dopo 30 minuti",
+    sys_resp_lbl: "Tempo di risposta tasti (Debounce)",
+    sys_resp_help: "Livello 1 = più veloce (2–3 ms), Livello 5 = anti-doppio clic massimo (17–18 ms).",
+    sw_win_t: "Blocca tasto Windows",
+    sw_win_d: "Evita di uscire per errore dai giochi",
+    sw_altf4_t: "Blocca Alt + F4",
+    sw_altf4_d: "Impedisce la chiusura accidentale delle finestre",
+    sw_alttab_t: "Blocca Alt + Tab",
+    sw_alttab_d: "Disabilita il cambio finestra rapido",
+    sw_fn_t: "Modalità Fn Toggle",
+    sw_fn_d: "Premi Fn una volta per attivare/disattivare il layer secondario",
+    prof_title: "Profili Salvati sul PC",
+    prof_desc: "Salva insieme effetto RGB, mappa tasto-per-tasto e impostazioni tastiera per richiamarli in 1 clic.",
+    prof_placeholder: "Nome profilo (es. Gaming Notte)",
+    btn_save: "💾 Salva",
+    prof_empty: "Nessun profilo salvato. Crea il tuo primo preset qui sopra!",
+    prof_saved_on: "Salvato il",
+    btn_load: "Carica",
+    resp_lvl: {
+      1: "Livello 1 (2–3 ms)",
+      2: "Livello 2 (5–6 ms)",
+      3: "Livello 3 (8–9 ms)",
+      4: "Livello 4 (13–14 ms)",
+      5: "Livello 5 (17–18 ms)",
+    },
+    toast_refreshed: "Stato tastiera aggiornato.",
+    toast_rgb_ok: "Illuminazione RGB applicata alla tastiera!",
+    toast_color_picked: "Colore prelevato:",
+    toast_clock_ok: "Orologio sincronizzato!",
+    toast_done: "Operazione completata!",
+    toast_sys_ok: "Impostazioni salvate sulla tastiera!",
+    toast_awake_ok: "Standby disattivato! La rotella ora risponde sempre al primo scatto.",
+    toast_sleep30_ok: "Standby impostato a 30 minuti.",
+    toast_knob_default: "Rotella ripristinata su Volume Hardware predefinito.",
+    toast_knob_custom: "Nuove funzioni rotella attive! (Finché l'app resta aperta)",
+    toast_lang_ok: "Lingua aggiornata: Italiano",
+    toast_prof_name_req: "Inserisci un nome per il profilo.",
+    toast_prof_saved: "Profilo salvato!",
+    toast_prof_loaded: "Profilo caricato e applicato!",
+    toast_prof_deleted: "Profilo eliminato.",
+  },
+  en: {
+    app_subtitle: "AJAZZ AK820 Pro • RGB & TFT Screen Controller",
+    status_searching: "Searching keyboard...",
+    btn_quick_clock: "🕒 Sync Clock",
+    btn_refresh_title: "Refresh device",
+    nav_rgb: "RGB Effects",
+    nav_perkey: "Per-Key RGB",
+    nav_screen: "TFT Screen",
+    nav_knob: "Rotary Knob",
+    nav_system: "Settings & Profiles",
+    hint_title: "Tip",
+    hint_default: "Auto-connects via USB-C cable or 2.4 GHz dongle.",
+    hint_usb: "USB wired mode: all features (including high-speed GIF screen upload) are active.",
+    hint_24g_sleep: "2.4 GHz receiver connected, keyboard is asleep: press any key to wake it before sending commands.",
+    hint_24g_ok: "Connected via 2.4 GHz dongle. RGB & clock are instant; use USB-C cable for faster multi-frame GIF uploads.",
+    hint_bt: "Bluetooth mode does not support RGB/Screen commands. Switch to 2.4 GHz dongle or USB-C cable.",
+    hint_none: "Connect your AJAZZ AK820 Pro via USB-C cable or 2.4 GHz dongle and press Refresh.",
+    conn_usb: "Connected • USB Cable",
+    conn_24g_sleep: "2.4 GHz • Standby",
+    conn_24g_ok: "Connected • 2.4 GHz",
+    conn_bt: "Bluetooth Only (not configurable)",
+    conn_none: "Keyboard not found",
+    rgb_title: "RGB Lighting",
+    rgb_desc: "Choose from 20 built-in hardware effects, adjust color, brightness, speed, and direction.",
+    rgb_live_apply: "Live apply",
+    btn_apply_rgb: "Apply RGB",
+    knob_tooltip: "Rotary Knob",
+    rgb_modes_title: "Built-in Effects",
+    rgb_params_title: "Effect Parameters",
+    lbl_color: "Color",
+    lbl_rainbow: "Rainbow",
+    lbl_brightness: "Brightness",
+    lbl_contrast: "Contrast",
+    lbl_speed: "Animation Speed",
+    lbl_direction: "Direction",
+    dir_right: "→ Right",
+    dir_left: "← Left",
+    dir_down: "↓ Down",
+    dir_up: "↑ Up",
+    pk_title: "Per-Key RGB Colors",
+    pk_desc: "Click or drag across keys to paint each LED individually.",
+    btn_apply_kb: "Apply to Keyboard",
+    pk_tool: "Tool",
+    tool_brush: "🖌️ Brush",
+    tool_eraser: "🧹 Turn Off",
+    tool_eyedropper: "💉 Pick",
+    tool_bucket: "🪣 Fill All",
+    pk_active_color: "Active color",
+    pk_paint_zone: "Paint zone",
+    zone_arrows: "Arrows",
+    zone_numbers: "Numbers",
+    zone_mods: "Modifiers",
+    pk_presets: "Quick Presets",
+    preset_gradient: "🌈 Neon Gradient",
+    preset_rainbow: "✨ Rainbow Rows",
+    preset_ice: "❄️ Ice",
+    preset_fire: "🔥 Lava",
+    preset_white: "⚪ Pure White",
+    preset_off: "⚫ All Off",
+    scr_title: '0.85" TFT Screen (128×128)',
+    scr_desc: "Upload static images, animated GIFs, procedural animations, scrolling text, or pixel art.",
+    btn_sync_clock: "🕒 Sync Clock",
+    btn_upload_screen: "⬆️ Upload to Screen",
+    scr_preview_title: "Live Preview (128×128)",
+    scr_placeholder: "Drop a file or generate an animation",
+    scr_frames: "Frames",
+    scr_size: "Size",
+    scr_slot: "Image Slot",
+    slot_1: "Slot 1 (Primary)",
+    scr_wireless_note: "2.4 GHz connection detected: wireless upload uses 28-byte packets and is slower. Plug in USB-C for long animated GIFs.",
+    sub_media: "🖼️ Image / GIF",
+    sub_proc: "🌌 Animations",
+    sub_text: "✍️ Text / Banner",
+    dz_title: "Drop an image or animated GIF here",
+    dz_sub: "or click to browse your PC (PNG, JPG, WebP, GIF)",
+    dz_loaded: "Loaded file:",
+    media_fit: "Fit mode",
+    fit_cover: "Cover (fill & crop)",
+    fit_contain: "Contain (keep full image)",
+    fit_stretch: "Stretch to 128×128",
+    media_bg: "Background (alpha / padding)",
+    media_speed: "GIF Speed",
+    media_maxframes: "Max Frames",
+    proc_fire: "🔥 Fire",
+    proc_eq: "🎵 Equalizer",
+    proc_rings: "🌀 Neon Rings",
+    proc_c1: "Primary Color",
+    proc_c2: "Secondary Color",
+    proc_bg: "Background",
+    proc_fps: "Frame Rate (FPS)",
+    btn_gen_proc: "Generate Animation Preview",
+    txt_title_lbl: "Main Text (auto-scrolls if wide)",
+    txt_sub_lbl: "Subtitle (optional)",
+    txt_c1: "Text Color",
+    txt_c2: "Subtitle / Border Color",
+    btn_gen_text: "Generate Text Preview",
+    px_draw: "✏️ Draw",
+    px_erase: "🧹 Erase",
+    px_mirror: "Mirror",
+    px_fill: "🪣 Fill",
+    px_clear: "🗑️ Clear",
+    btn_gen_pixel: "Update Pixel Art Preview",
+    knob_title: "Multifunction Rotary Knob",
+    knob_desc: "Customize knob actions (clockwise, counter-clockwise, press) and manage wireless standby.",
+    knob_state_default: "Hardware Volume",
+    knob_state_active: "Remap Active",
+    btn_apply_knob: "Apply Knob Functions",
+    knob_remap_title: "Knob Actions (Windows Software Mode)",
+    knob_cw_short: "Clockwise:",
+    knob_ccw_short: "Counter-CW:",
+    knob_press_short: "Press:",
+    knob_presets_lbl: "Quick Presets",
+    kp_default: "🔊 Volume (Default)",
+    kp_media: "🎵 Media",
+    kp_scroll: "🖱️ Page Scroll",
+    kp_edit: "↩️ Undo / Redo",
+    kp_tabs: "📑 Browser Tabs",
+    knob_cw_lbl: "↻ Rotate Clockwise (right)",
+    knob_ccw_lbl: "↺ Rotate Counter-Clockwise (left)",
+    knob_press_lbl: "⏎ Press Knob (click)",
+    knob_win_only: "Software knob remapping is available on Windows (the stock AK820 Pro firmware does not expose the knob in its hardware keymap table).",
+    knob_standby_title: "Wireless Standby & Knob Wake",
+    knob_hw_limit_title: "Why doesn't turning the knob wake the keyboard from standby?",
+    knob_hw_limit_body: "In the stock AJAZZ AK820 Pro firmware, wireless sleep (1 / 5 / 30 min) powers down the rotary encoder and only wakes on a regular key press. No host software can alter that internal MCU sleep behavior.",
+    knob_solution_title: "Instant fix: Keep Knob Always Ready",
+    knob_solution_body: "Setting auto-sleep to Never keeps the keyboard awake so turning the knob immediately adjusts volume (or your custom action) on the very first click.",
+    btn_keep_awake: "⚡ Disable Standby (Knob Always Ready)",
+    btn_sleep_30: "⏱️ 30 min Standby",
+    knob_fn_title: "Built-in Hardware Shortcut",
+    knob_fn_body: "Press Fn + Knob Click on the keyboard to switch between Volume/Custom mode and the built-in TFT screen menu (effects, colors, brightness, screen language).",
+    knob_bg_note: "Note: custom knob actions remain active while AK820 Studio is open. Closing the app restores default hardware Volume Up / Down / Mute.",
+    sys_title: "Keyboard Settings & Profiles",
+    sys_desc: "Configure app language, wireless standby, debounce level, gaming locks, and saved presets.",
+    btn_save_kb: "Save to Keyboard",
+    sys_hw_title: "App Language, Hardware & Gaming",
+    lbl_language: "App Language / Lingua",
+    sys_sleep_lbl: "Auto-standby (battery)",
+    sleep_0: "Never (always awake — knob always ready)",
+    sleep_1: "After 1 minute",
+    sleep_2: "After 5 minutes (default)",
+    sleep_3: "After 30 minutes",
+    sys_resp_lbl: "Key response time (Debounce)",
+    sys_resp_help: "Level 1 = fastest (2–3 ms), Level 5 = strongest anti-chatter (17–18 ms).",
+    sw_win_t: "Lock Windows Key",
+    sw_win_d: "Prevent accidental game exits",
+    sw_altf4_t: "Lock Alt + F4",
+    sw_altf4_d: "Prevent accidental window closure",
+    sw_alttab_t: "Lock Alt + Tab",
+    sw_alttab_d: "Disable quick window switching",
+    sw_fn_t: "Fn Toggle Mode",
+    sw_fn_d: "Tap Fn once to toggle the secondary layer",
+    prof_title: "Saved Local Profiles",
+    prof_desc: "Save RGB effect, per-key map, and keyboard settings together for 1-click recall.",
+    prof_placeholder: "Profile name (e.g. Night Gaming)",
+    btn_save: "💾 Save",
+    prof_empty: "No saved profiles yet. Create your first preset above!",
+    prof_saved_on: "Saved on",
+    btn_load: "Load",
+    resp_lvl: {
+      1: "Level 1 (2–3 ms)",
+      2: "Level 2 (5–6 ms)",
+      3: "Level 3 (8–9 ms)",
+      4: "Level 4 (13–14 ms)",
+      5: "Level 5 (17–18 ms)",
+    },
+    toast_refreshed: "Keyboard status refreshed.",
+    toast_rgb_ok: "RGB lighting applied to keyboard!",
+    toast_color_picked: "Picked color:",
+    toast_clock_ok: "Clock synced!",
+    toast_done: "Operation completed!",
+    toast_sys_ok: "Settings saved to keyboard!",
+    toast_awake_ok: "Standby disabled! Your knob will now respond immediately.",
+    toast_sleep30_ok: "Standby set to 30 minutes.",
+    toast_knob_default: "Knob restored to default hardware Volume.",
+    toast_knob_custom: "Custom knob actions active! (While AK820 Studio is open)",
+    toast_lang_ok: "Language updated: English",
+    toast_prof_name_req: "Please enter a profile name.",
+    toast_prof_saved: "Profile saved!",
+    toast_prof_loaded: "Profile loaded and applied!",
+    toast_prof_deleted: "Profile deleted.",
+  },
 };
 
 const app = {
+  lang: localStorage.getItem("ak820_lang") || "it",
+  platform: "win32",
   modes: [],
   keys: [],
+  knobActions: [],
+  knobPresets: {},
+  knob: { supported: true, enabled: false, preset: "default", cw: "vol_up", ccw: "vol_down", press: "vol_mute" },
   device: null,
   lighting: { mode: 0x0B, color: "#00E5FF", rainbow: true, brightness: 5, speed: 3, direction: 0 },
   perKey: { brightness: 5, colors: {} },
@@ -26,6 +388,7 @@ const app = {
   pkColor: "#00E5FF",
   pkDrawing: false,
   mediaBase64: null,
+  mediaFileName: null,
   procKind: "matrix",
   pixelGrid: Array.from({ length: 16 }, () => Array(16).fill("#000000")),
   pixelDrawing: false,
@@ -36,6 +399,39 @@ const app = {
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function t(key) {
+  const dict = I18N[app.lang] || I18N.it;
+  return dict[key] ?? I18N.it[key] ?? key;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = app.lang;
+  $$("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (typeof val === "string") el.textContent = val;
+  });
+  $$("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  $$("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+
+  if (app.mediaFileName) {
+    $("#dropzone-title").textContent = `${t("dz_loaded")} ${app.mediaFileName}`;
+  }
+
+  // Update dynamic mode labels, knob dropdowns, system labels, profiles, and device status
+  renderModeButtons();
+  syncRgbControlsFromState();
+  populateKnobSelects();
+  syncKnobUI();
+  syncSystemControlsFromState();
+  renderProfiles();
+  if (app.device) renderDeviceStatus(app.device);
+}
 
 function toast(msg, type = "ok") {
   const el = document.createElement("div");
@@ -63,7 +459,7 @@ async function apiPost(url, payload = {}) {
   });
   const data = await res.json();
   if (!res.ok || data.ok === false) {
-    throw new Error(data.error || `Errore HTTP ${res.status}`);
+    throw new Error(data.error || `HTTP ${res.status}`);
   }
   return data;
 }
@@ -75,11 +471,21 @@ async function init() {
   setupClockTicker();
 
   const meta = await apiGet("/api/meta");
-  app.modes = meta.modes;
-  app.keys = meta.keys;
+  app.modes = meta.modes || [];
+  app.keys = meta.keys || [];
+  app.knobActions = meta.knob_actions || [];
+  app.knobPresets = meta.knob_presets || {};
+  app.platform = meta.platform || "win32";
+  if (meta.knob_status) Object.assign(app.knob, meta.knob_status);
+
   if (meta.state) {
+    if (meta.state.language) {
+      app.lang = meta.state.language;
+      localStorage.setItem("ak820_lang", app.lang);
+    }
     if (meta.state.lighting) Object.assign(app.lighting, meta.state.lighting);
     if (meta.state.per_key) Object.assign(app.perKey, meta.state.per_key);
+    if (meta.state.knob) Object.assign(app.knob, meta.state.knob);
     if (meta.state.system) Object.assign(app.system, meta.state.system);
     if (meta.state.profiles) app.profiles = meta.state.profiles;
   }
@@ -87,8 +493,9 @@ async function init() {
   buildRgbUI();
   buildPerKeyUI();
   buildScreenUI();
+  buildKnobUI();
   buildSystemUI();
-  renderProfiles();
+  applyLanguage();
 
   await refreshDeviceStatus();
   setInterval(() => refreshDeviceStatus(true), 8000);
@@ -116,7 +523,7 @@ function setupNavigation() {
 
   $("#btn-refresh").addEventListener("click", async () => {
     await refreshDeviceStatus(false);
-    toast("Stato tastiera aggiornato.");
+    toast(t("toast_refreshed"));
   });
 
   $("#btn-quick-clock").addEventListener("click", syncClockNow);
@@ -134,53 +541,57 @@ function setupClockTicker() {
   setInterval(tick, 10000);
 }
 
+function renderDeviceStatus(st) {
+  const pill = $("#conn-pill");
+  const text = $("#conn-text");
+  const battPill = $("#batt-pill");
+  const hint = $("#mode-hint-text");
+  const wirelessNote = $("#wireless-screen-note");
+
+  pill.className = "status-pill";
+  if (st.connected && st.mode === "usb") {
+    pill.classList.add("status-ok");
+    text.textContent = `${t("conn_usb")} (${st.vid_pid})`;
+    battPill.classList.add("hidden");
+    wirelessNote.classList.add("hidden");
+    hint.textContent = t("hint_usb");
+  } else if (st.connected && st.mode === "wireless_24g") {
+    if (st.awake === false) {
+      pill.classList.add("status-warn");
+      text.textContent = `${t("conn_24g_sleep")} (${st.vid_pid})`;
+      hint.textContent = t("hint_24g_sleep");
+    } else {
+      pill.classList.add("status-ok");
+      text.textContent = `${t("conn_24g_ok")} (${st.vid_pid})`;
+      hint.textContent = t("hint_24g_ok");
+    }
+    if (typeof st.battery === "number") {
+      battPill.classList.remove("hidden");
+      $("#batt-text").textContent = `🔋 ${st.battery}%`;
+    } else {
+      battPill.classList.add("hidden");
+    }
+    wirelessNote.classList.remove("hidden");
+  } else if (st.bluetooth_only) {
+    pill.classList.add("status-warn");
+    text.textContent = t("conn_bt");
+    battPill.classList.add("hidden");
+    hint.textContent = t("hint_bt");
+  } else {
+    pill.classList.add("status-err");
+    text.textContent = t("conn_none");
+    battPill.classList.add("hidden");
+    hint.textContent = t("hint_none");
+  }
+}
+
 async function refreshDeviceStatus(silent = false) {
   try {
     const st = await apiGet("/api/status");
     app.device = st;
-    const pill = $("#conn-pill");
-    const text = $("#conn-text");
-    const battPill = $("#batt-pill");
-    const hint = $("#mode-hint-text");
-    const wirelessNote = $("#wireless-screen-note");
-
-    pill.className = "status-pill";
-    if (st.connected && st.mode === "usb") {
-      pill.classList.add("status-ok");
-      text.textContent = `Connessa • Cavo USB (${st.vid_pid})`;
-      battPill.classList.add("hidden");
-      wirelessNote.classList.add("hidden");
-      hint.textContent = "Modalità USB cablata: tutte le funzioni (incluso schermino GIF ad alta velocità) sono attive.";
-    } else if (st.connected && st.mode === "wireless_24g") {
-      if (st.awake === false) {
-        pill.classList.add("status-warn");
-        text.textContent = `2.4 GHz • In standby (${st.vid_pid})`;
-        hint.textContent = "Ricevitore 2.4 GHz collegato, tastiera in risparmio energetico: premi un tasto per svegliarla prima di inviare comandi.";
-      } else {
-        pill.classList.add("status-ok");
-        text.textContent = `Connessa • 2.4 GHz (${st.vid_pid})`;
-        hint.textContent = "Connessa via dongle 2.4 GHz. RGB e orologio sono istantanei; per GIF lunghe sullo schermino usa il cavo USB-C.";
-      }
-      if (typeof st.battery === "number") {
-        battPill.classList.remove("hidden");
-        $("#batt-text").textContent = `🔋 ${st.battery}%`;
-      } else {
-        battPill.classList.add("hidden");
-      }
-      wirelessNote.classList.remove("hidden");
-    } else if (st.bluetooth_only) {
-      pill.classList.add("status-warn");
-      text.textContent = "Solo Bluetooth (non configurabile)";
-      battPill.classList.add("hidden");
-      hint.textContent = "In Bluetooth la tastiera non accetta comandi RGB/Schermino. Passa al dongle 2.4 GHz o al cavo USB-C.";
-    } else {
-      pill.classList.add("status-err");
-      text.textContent = "Tastiera non trovata";
-      battPill.classList.add("hidden");
-      hint.textContent = "Collega la AJAZZ AK820 Pro tramite cavo USB-C o ricevitore 2.4 GHz e premi Aggiorna.";
-    }
+    renderDeviceStatus(st);
   } catch (e) {
-    if (!silent) toast("Errore controllo dispositivo: " + e.message, "err");
+    if (!silent) toast(e.message, "err");
   }
 }
 
@@ -188,7 +599,7 @@ async function refreshDeviceStatus(silent = false) {
 
 function renderKeyboardKeys(containerId, interactive = false) {
   const container = $(containerId);
-  const scale = 1.2; // 640x260 -> 768x312
+  const scale = 1.2;
   app.keys.forEach((k) => {
     const el = document.createElement("div");
     el.className = "kb-key";
@@ -220,15 +631,16 @@ function renderKeyboardKeys(containerId, interactive = false) {
 
 /* ---------- TAB 1: RGB EFFECTS ---------- */
 
-function buildRgbUI() {
-  renderKeyboardKeys("#rgb-kb-preview", false);
-
+function renderModeButtons() {
   const modesGrid = $("#modes-grid");
+  if (!modesGrid) return;
+  modesGrid.innerHTML = "";
   app.modes.forEach((m) => {
     const b = document.createElement("button");
     b.className = "mode-btn";
     b.dataset.mode = m.id;
-    b.textContent = m.label;
+    b.textContent = app.lang === "en" ? (m.label_en || m.label) : m.label;
+    b.classList.toggle("active", m.id === app.lighting.mode);
     b.addEventListener("click", () => {
       app.lighting.mode = m.id;
       syncRgbControlsFromState();
@@ -236,6 +648,11 @@ function buildRgbUI() {
     });
     modesGrid.appendChild(b);
   });
+}
+
+function buildRgbUI() {
+  renderKeyboardKeys("#rgb-kb-preview", false);
+  renderModeButtons();
 
   const swatchesEl = $("#rgb-swatches");
   SWATCHES.forEach((hex) => {
@@ -296,12 +713,12 @@ function buildRgbUI() {
   });
 
   $("#btn-apply-rgb").addEventListener("click", () => applyLightingNow(false));
-
   syncRgbControlsFromState();
 }
 
 function syncRgbControlsFromState() {
   const m = app.modes.find((x) => x.id === app.lighting.mode) || app.modes[1];
+  if (!m) return;
   $$("#modes-grid .mode-btn").forEach((b) => {
     b.classList.toggle("active", Number(b.dataset.mode) === app.lighting.mode);
   });
@@ -320,11 +737,11 @@ function syncRgbControlsFromState() {
   $("#ctrl-direction-wrap").classList.toggle("hidden", !m.axis);
 
   if (m.axis === "vertical") {
-    $("#dir-btn-0").textContent = "↓ Giù";
-    $("#dir-btn-1").textContent = "↑ Su";
+    $("#dir-btn-0").textContent = t("dir_down");
+    $("#dir-btn-1").textContent = t("dir_up");
   } else {
-    $("#dir-btn-0").textContent = "→ Destra";
-    $("#dir-btn-1").textContent = "← Sinistra";
+    $("#dir-btn-0").textContent = t("dir_right");
+    $("#dir-btn-1").textContent = t("dir_left");
   }
   $$("#rgb-direction-btns .seg-btn").forEach((b) => {
     b.classList.toggle("active", Number(b.dataset.dir) === app.lighting.direction);
@@ -340,7 +757,7 @@ function maybeAutoApplyRgb() {
 async function applyLightingNow(silent = false) {
   try {
     await apiPost("/api/lighting", app.lighting);
-    if (!silent) toast("Illuminazione RGB applicata alla tastiera!");
+    if (!silent) toast(t("toast_rgb_ok"));
   } catch (e) {
     toast(e.message, "err");
   }
@@ -366,7 +783,7 @@ function animateRgbPreview(ts) {
     const mode = app.lighting.mode;
     const bright = app.lighting.brightness / 5;
     const spd = 0.4 + app.lighting.speed * 0.45;
-    const t = (ts / 1000) * spd;
+    const tSec = (ts / 1000) * spd;
     const dir = app.lighting.direction === 1 ? -1 : 1;
     const [r, g, b] = hexToRgbTuple(app.lighting.color);
 
@@ -385,31 +802,31 @@ function animateRgbPreview(ts) {
       if (mode === 0x08 || mode === 0x06 || app.lighting.rainbow) {
         const nx = k.x / 600;
         const ny = k.y / 240;
-        let hue = (t * 70) % 360;
+        let hue = (tSec * 70) % 360;
         if (mode === 0x0B || mode === 0x10 || mode === 0x0C) {
-          hue = (nx * 300 - t * 90 * dir + 720) % 360;
+          hue = (nx * 300 - tSec * 90 * dir + 720) % 360;
         } else if (mode === 0x0A) {
-          hue = (ny * 300 - t * 90 * dir + 720) % 360;
+          hue = (ny * 300 - tSec * 90 * dir + 720) % 360;
         } else if (mode === 0x12) {
-          hue = ((nx + ny) * 200 - t * 90 * dir + 720) % 360;
+          hue = ((nx + ny) * 200 - tSec * 90 * dir + 720) % 360;
         } else if (mode === 0x09 || mode === 0x0F || mode === 0x0D) {
           const dist = Math.hypot(nx - 0.5, ny - 0.5);
-          hue = (dist * 420 - t * 110 + 720) % 360;
+          hue = (dist * 420 - tSec * 110 + 720) % 360;
         } else if (mode === 0x06 || mode === 0x04) {
-          hue = ((i * 37 + t * 80) % 360);
+          hue = (i * 37 + tSec * 80) % 360;
         }
         if (mode === 0x07 || mode === 0x11) {
-          glow *= 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.2));
+          glow *= 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(tSec * 2.2));
         }
         col = hslToCss(hue, 95, 58, glow);
       } else {
         if (mode === 0x07 || mode === 0x11) {
-          glow *= 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * 2.2));
+          glow *= 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(tSec * 2.2));
         } else if (mode === 0x0B || mode === 0x10 || mode === 0x0A) {
           const pos = mode === 0x0A ? k.y / 240 : k.x / 600;
-          glow *= 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(pos * 6 - t * 3 * dir));
+          glow *= 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(pos * 6 - tSec * 3 * dir));
         } else if (mode === 0x04 || mode === 0x05) {
-          glow *= 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 4 + i * 1.9));
+          glow *= 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(tSec * 4 + i * 1.9));
         }
         col = `rgba(${r}, ${g}, ${b}, ${glow.toFixed(2)})`;
       }
@@ -431,7 +848,6 @@ function buildPerKeyUI() {
     app.pixelDrawing = false;
   });
 
-  // Ensure default colors exist if empty
   if (Object.keys(app.perKey.colors).length === 0) {
     applyPerKeyPreset("cyberpunk");
   } else {
@@ -495,7 +911,7 @@ function handlePerKeyClick(idx) {
     app.pkColor = c;
     $("#pk-color").value = c;
     $("#pk-color-hex").value = c;
-    toast(`Colore prelevato: ${c}`);
+    toast(`${t("toast_color_picked")} ${c}`);
     return;
   } else if (app.pkTool === "bucket") {
     app.keys.forEach((k) => {
@@ -505,12 +921,12 @@ function handlePerKeyClick(idx) {
   refreshPerKeyVisuals();
 }
 
-function lerpHex(hexA, hexB, t) {
+function lerpHex(hexA, hexB, f) {
   const [r1, g1, b1] = hexToRgbTuple(hexA);
   const [r2, g2, b2] = hexToRgbTuple(hexB);
-  const r = Math.round(r1 + (r2 - r1) * t);
-  const g = Math.round(g1 + (g2 - g1) * t);
-  const b = Math.round(b1 + (b2 - b1) * t);
+  const r = Math.round(r1 + (r2 - r1) * f);
+  const g = Math.round(g1 + (g2 - g1) * f);
+  const b = Math.round(b1 + (b2 - b1) * f);
   return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
@@ -523,16 +939,16 @@ function applyPerKeyPreset(name) {
     } else if (name === "gamer") {
       c = k.wasd ? "#FF2A55" : k.cat === "arrow" ? "#FFC800" : k.cat === "func" ? "#785AFF" : k.cat === "num" ? "#00DCA0" : "#1E50A0";
     } else if (name === "gradient") {
-      const t = Math.max(0, Math.min(1, (k.x - 10) / 574));
-      c = lerpHex("#FF3278", "#00D2FF", t);
+      const f = Math.max(0, Math.min(1, (k.x - 10) / 574));
+      c = lerpHex("#FF3278", "#00D2FF", f);
     } else if (name === "rainbow") {
       c = rows[k.row] || "#AA3CFF";
     } else if (name === "ice") {
-      const t = Math.max(0, Math.min(1, (k.y - 10) / 210));
-      c = lerpHex("#E0FAFF", "#0077FF", t);
+      const f = Math.max(0, Math.min(1, (k.y - 10) / 210));
+      c = lerpHex("#E0FAFF", "#0077FF", f);
     } else if (name === "fire") {
-      const t = Math.max(0, Math.min(1, (k.y - 10) / 210));
-      c = lerpHex("#FFEE55", "#FF1E00", t);
+      const f = Math.max(0, Math.min(1, (k.y - 10) / 210));
+      c = lerpHex("#FFEE55", "#FF1E00", f);
     } else if (name === "white") {
       c = "#FFFFFF";
     } else if (name === "off") {
@@ -570,7 +986,6 @@ async function uploadPerKeyNow() {
 /* ---------- TAB 3: TFT SCREEN STUDIO ---------- */
 
 function buildScreenUI() {
-  // Dropzone
   const dz = $("#dropzone");
   const fileInput = $("#media-file-input");
 
@@ -593,7 +1008,6 @@ function buildScreenUI() {
     }
   });
 
-  // Media option listeners
   const mediaIds = ["#media-fit", "#media-bg", "#media-bright", "#media-contrast", "#media-speed", "#media-maxframes"];
   mediaIds.forEach((id) => {
     $(id).addEventListener("input", () => {
@@ -608,7 +1022,6 @@ function buildScreenUI() {
     });
   });
 
-  // Procedural cards
   $$("#proc-kind-grid .proc-card").forEach((c) => {
     c.addEventListener("click", () => {
       $$("#proc-kind-grid .proc-card").forEach((x) => x.classList.remove("active"));
@@ -620,15 +1033,11 @@ function buildScreenUI() {
   $("#proc-frames").addEventListener("input", (e) => ($("#proc-frames-val").textContent = e.target.value));
   $("#proc-fps").addEventListener("input", (e) => ($("#proc-fps-val").textContent = e.target.value));
   $("#btn-gen-proc").addEventListener("click", generateProceduralPreview);
-
-  // Text banner
   $("#btn-gen-text").addEventListener("click", generateTextPreview);
 
-  // Pixel art 16x16
   buildPixelCanvas();
   $("#btn-gen-pixel").addEventListener("click", generatePixelPreview);
 
-  // Upload & clock
   $("#btn-sync-clock").addEventListener("click", syncClockNow);
   $("#btn-upload-screen").addEventListener("click", uploadScreenNow);
 }
@@ -637,7 +1046,8 @@ function loadMediaFile(file) {
   const reader = new FileReader();
   reader.onload = () => {
     app.mediaBase64 = reader.result;
-    $("#dropzone strong").textContent = `File caricato: ${file.name}`;
+    app.mediaFileName = file.name;
+    $("#dropzone-title").textContent = `${t("dz_loaded")} ${file.name}`;
     requestMediaPreview();
   };
   reader.readAsDataURL(file);
@@ -658,7 +1068,7 @@ async function requestMediaPreview() {
     });
     updateTftPreview(res);
   } catch (e) {
-    toast("Errore elaborazione immagine: " + e.message, "err");
+    toast(e.message, "err");
   }
 }
 
@@ -674,7 +1084,7 @@ async function generateProceduralPreview() {
     });
     updateTftPreview(res);
   } catch (e) {
-    toast("Errore generazione animazione: " + e.message, "err");
+    toast(e.message, "err");
   }
 }
 
@@ -692,7 +1102,7 @@ async function generateTextPreview() {
     });
     updateTftPreview(res);
   } catch (e) {
-    toast("Errore generazione testo: " + e.message, "err");
+    toast(e.message, "err");
   }
 }
 
@@ -763,7 +1173,7 @@ async function generatePixelPreview() {
     const res = await apiPost("/api/screen/preview-pixel", { grid: app.pixelGrid });
     updateTftPreview(res);
   } catch (e) {
-    toast("Errore anteprima pixel art: " + e.message, "err");
+    toast(e.message, "err");
   }
 }
 
@@ -778,8 +1188,8 @@ function updateTftPreview(res) {
 
 async function syncClockNow() {
   try {
-    const res = await apiPost("/api/clock/sync");
-    toast(res.message || "Orologio sincronizzato!");
+    await apiPost("/api/clock/sync");
+    toast(t("toast_clock_ok"));
   } catch (e) {
     toast(e.message, "err");
   }
@@ -803,23 +1213,23 @@ function startProgressPolling(prefix) {
   wrap.classList.remove("hidden");
   bar.style.width = "2%";
   pctEl.textContent = "2%";
-  msgEl.textContent = "Avvio...";
+  msgEl.textContent = "...";
 
   clearInterval(app.taskPoller);
   app.taskPoller = setInterval(async () => {
     try {
-      const t = await apiGet("/api/task");
-      const p = Math.max(0, Math.min(100, t.percent || 0));
+      const tk = await apiGet("/api/task");
+      const p = Math.max(0, Math.min(100, tk.percent || 0));
       bar.style.width = `${p}%`;
       pctEl.textContent = `${p}%`;
-      msgEl.textContent = t.message || "";
+      msgEl.textContent = tk.message || "";
 
-      if (!t.running && t.done) {
+      if (!tk.running && tk.done) {
         clearInterval(app.taskPoller);
-        if (t.error) {
-          toast(t.error, "err");
+        if (tk.error) {
+          toast(tk.error, "err");
         } else {
-          toast(t.message || "Operazione completata!");
+          toast(tk.message || t("toast_done"));
         }
         setTimeout(() => wrap.classList.add("hidden"), 2500);
       }
@@ -829,15 +1239,148 @@ function startProgressPolling(prefix) {
   }, 220);
 }
 
-/* ---------- TAB 4: SYSTEM & PROFILES ---------- */
+/* ---------- TAB 4: ROTARY KNOB ---------- */
+
+function knobActionLabel(id) {
+  const found = app.knobActions.find((a) => a.id === id);
+  if (!found) return id;
+  return app.lang === "en" ? found.en : found.it;
+}
+
+function populateKnobSelects() {
+  ["#knob-cw", "#knob-ccw", "#knob-press"].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.innerHTML = "";
+    app.knobActions.forEach((a) => {
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      opt.textContent = app.lang === "en" ? a.en : a.it;
+      el.appendChild(opt);
+    });
+  });
+}
+
+function syncKnobUI() {
+  if (!$("#knob-cw")) return;
+  $("#knob-cw").value = app.knob.cw || "vol_up";
+  $("#knob-ccw").value = app.knob.ccw || "vol_down";
+  $("#knob-press").value = app.knob.press || "vol_mute";
+
+  $("#knob-lbl-cw").textContent = knobActionLabel(app.knob.cw);
+  $("#knob-lbl-ccw").textContent = knobActionLabel(app.knob.ccw);
+  $("#knob-lbl-press").textContent = knobActionLabel(app.knob.press);
+
+  $$("#knob-presets-row .chip").forEach((c) => {
+    c.classList.toggle("active", c.dataset.kpreset === app.knob.preset);
+  });
+
+  const pill = $("#knob-status-pill");
+  const txt = $("#knob-status-text");
+  pill.className = "status-pill";
+  if (app.knob.enabled) {
+    pill.classList.add("status-ok");
+    txt.textContent = t("knob_state_active");
+  } else {
+    txt.textContent = t("knob_state_default");
+  }
+
+  const supported = app.knob.supported !== false && app.platform === "win32";
+  $("#knob-platform-note").classList.toggle("hidden", supported);
+  $("#btn-apply-knob").disabled = !supported;
+}
+
+function buildKnobUI() {
+  populateKnobSelects();
+
+  $$("#knob-presets-row .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pName = btn.dataset.kpreset;
+      const p = app.knobPresets[pName];
+      if (!p) return;
+      app.knob.preset = pName;
+      app.knob.cw = p.cw;
+      app.knob.ccw = p.ccw;
+      app.knob.press = p.press;
+      syncKnobUI();
+    });
+  });
+
+  ["#knob-cw", "#knob-ccw", "#knob-press"].forEach((sel) => {
+    $(sel).addEventListener("change", () => {
+      app.knob.cw = $("#knob-cw").value;
+      app.knob.ccw = $("#knob-ccw").value;
+      app.knob.press = $("#knob-press").value;
+      app.knob.preset = "custom";
+      syncKnobUI();
+    });
+  });
+
+  $("#btn-apply-knob").addEventListener("click", async () => {
+    const isDefault =
+      app.knob.cw === "vol_up" && app.knob.ccw === "vol_down" && app.knob.press === "vol_mute";
+    try {
+      const res = await apiPost("/api/knob", {
+        enabled: !isDefault,
+        preset: isDefault ? "default" : app.knob.preset,
+        cw: app.knob.cw,
+        ccw: app.knob.ccw,
+        press: app.knob.press,
+      });
+      Object.assign(app.knob, res.knob);
+      syncKnobUI();
+      toast(isDefault ? t("toast_knob_default") : t("toast_knob_custom"));
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  });
+
+  $("#btn-keep-awake").addEventListener("click", async () => {
+    app.system.sleep_time = 0;
+    syncSystemControlsFromState();
+    try {
+      await apiPost("/api/system", app.system);
+      toast(t("toast_awake_ok"));
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  });
+
+  $("#btn-sleep-30").addEventListener("click", async () => {
+    app.system.sleep_time = 3;
+    syncSystemControlsFromState();
+    try {
+      await apiPost("/api/system", app.system);
+      toast(t("toast_sleep30_ok"));
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  });
+
+  syncKnobUI();
+}
+
+/* ---------- TAB 5: SYSTEM & PROFILES ---------- */
 
 function buildSystemUI() {
   syncSystemControlsFromState();
 
+  $("#app-language").value = app.lang;
+  $("#app-language").addEventListener("change", async (e) => {
+    const newLang = e.target.value;
+    app.lang = newLang;
+    localStorage.setItem("ak820_lang", newLang);
+    applyLanguage();
+    try {
+      await apiPost("/api/preferences", { language: newLang });
+    } catch {}
+    toast(t("toast_lang_ok"));
+  });
+
   $("#sys-response").addEventListener("input", (e) => {
     const lvl = Number(e.target.value);
     app.system.response_level = lvl;
-    $("#sys-response-val").textContent = RESPONSE_LABELS[lvl] || `Livello ${lvl}`;
+    $("#sys-response-val").textContent = t("resp_lvl")[lvl] || `${lvl}`;
   });
 
   $("#btn-apply-system").addEventListener("click", async () => {
@@ -850,8 +1393,8 @@ function buildSystemUI() {
       fn_toggle: $("#sys-fn").checked,
     };
     try {
-      const res = await apiPost("/api/system", app.system);
-      toast(res.message || "Impostazioni salvate!");
+      await apiPost("/api/system", app.system);
+      toast(t("toast_sys_ok"));
     } catch (e) {
       toast(e.message, "err");
     }
@@ -860,7 +1403,7 @@ function buildSystemUI() {
   $("#btn-save-profile").addEventListener("click", async () => {
     const name = $("#profile-name").value.trim();
     if (!name) {
-      toast("Inserisci un nome per il profilo.", "err");
+      toast(t("toast_prof_name_req"), "err");
       return;
     }
     try {
@@ -873,7 +1416,7 @@ function buildSystemUI() {
       app.profiles = res.profiles || [];
       $("#profile-name").value = "";
       renderProfiles();
-      toast(`Profilo "${name}" salvato!`);
+      toast(t("toast_prof_saved"));
     } catch (e) {
       toast(e.message, "err");
     }
@@ -881,10 +1424,12 @@ function buildSystemUI() {
 }
 
 function syncSystemControlsFromState() {
+  if (!$("#sys-sleep")) return;
+  $("#app-language").value = app.lang;
   $("#sys-sleep").value = String(app.system.sleep_time ?? 2);
   const lvl = Number(app.system.response_level ?? 2);
   $("#sys-response").value = String(lvl);
-  $("#sys-response-val").textContent = RESPONSE_LABELS[lvl] || `Livello ${lvl}`;
+  $("#sys-response-val").textContent = t("resp_lvl")[lvl] || `${lvl}`;
   $("#sys-win").checked = !!app.system.disable_win;
   $("#sys-altf4").checked = !!app.system.disable_alt_f4;
   $("#sys-alttab").checked = !!app.system.disable_alt_tab;
@@ -893,9 +1438,10 @@ function syncSystemControlsFromState() {
 
 function renderProfiles() {
   const list = $("#profiles-list");
+  if (!list) return;
   list.innerHTML = "";
   if (!app.profiles.length) {
-    list.innerHTML = `<div class="help-text">Nessun profilo salvato. Crea il tuo primo preset qui sopra!</div>`;
+    list.innerHTML = `<div class="help-text">${escapeHtml(t("prof_empty"))}</div>`;
     return;
   }
   app.profiles.forEach((p) => {
@@ -904,10 +1450,10 @@ function renderProfiles() {
     row.innerHTML = `
       <div>
         <strong>${escapeHtml(p.name)}</strong>
-        <small>Salvato il ${escapeHtml(p.saved_at || "")}</small>
+        <small>${escapeHtml(t("prof_saved_on"))} ${escapeHtml(p.saved_at || "")}</small>
       </div>
       <div class="profile-actions">
-        <button class="btn btn-ghost btn-load">Carica</button>
+        <button class="btn btn-ghost btn-load">${escapeHtml(t("btn_load"))}</button>
         <button class="btn btn-ghost btn-del">🗑️</button>
       </div>
     `;
@@ -925,14 +1471,14 @@ function renderProfiles() {
         syncSystemControlsFromState();
       }
       await applyLightingNow(true);
-      toast(`Profilo "${p.name}" caricato e applicato!`);
+      toast(t("toast_prof_loaded"));
     });
     row.querySelector(".btn-del").addEventListener("click", async () => {
       try {
         const res = await apiPost("/api/profiles/delete", { name: p.name });
         app.profiles = res.profiles || [];
         renderProfiles();
-        toast(`Profilo "${p.name}" eliminato.`);
+        toast(t("toast_prof_deleted"));
       } catch (e) {
         toast(e.message, "err");
       }
