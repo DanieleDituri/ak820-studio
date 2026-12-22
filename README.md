@@ -1,63 +1,78 @@
 # AK820 Studio
 
-Applicazione desktop leggera, open-source e **100% in italiano** per gestire **colori RGB**, **illuminazione tasto-per-tasto**, **schermino TFT 128×128** e **impostazioni hardware** della tastiera **AJAZZ AK820 Pro** su **Windows, Linux e macOS** — senza il software ufficiale cinese.
+**English** · [Italiano](README.it.md)
+
+A lightweight, open-source desktop app to control **RGB lighting**, **per-key LEDs**, the **0.85" TFT screen (128×128)**, **rotary knob actions**, and **hardware settings** of the **AJAZZ AK820 Pro** on **Windows, Linux, and macOS** — without the official OEM software.
 
 ---
 
-## Funzionalità principali
+## Features
 
-- **Rilevamento automatico USB-C e 2.4 GHz:** supporta sia la modalità cablata (`0C45:8009` / `0C45:800A`) sia il dongle wireless 2.4 GHz (`0C45:FDFD`), con lettura del livello batteria e avviso standby.
-- **20 Effetti RGB integrati:** anteprima live sulla tastiera virtuale, colore personalizzato, modalità Arcobaleno, luminosità (`0–5`), velocità (`0–5`), direzione e applicazione istantanea.
-- **Colori Tasto per Tasto (Per-Key RGB):** editor 1:1 degli 81 tasti con pennello a trascinamento, gomma, contagocce, riempimento, selezione zone (`WASD`, `Frecce`, `F1–F12`, `Numeri`, `Modificatori`) e 8 preset pronti.
-- **Schermino TFT 0.85" (`128×128` RGB565):**
-  - Caricamento **immagini (PNG, JPG, WebP, BMP)** e **GIF animate** fino a 140 fotogrammi con ritaglio, luminosità, contrasto e controllo velocità.
-  - **7 Animazioni procedurali pronte:** Matrix, Plasma, Synthwave, Fuoco, Equalizzatore, Radar, Cerchi Neon.
-  - **Testo / Banner animato** personalizzabile con scorrimento automatico.
-  - **Editor Pixel Art 16×16** con modalità specchio.
-  - **Sincronizzazione Ora e Data** del PC sullo schermino in 1 clic.
-- **Lingua Italiano / English:** cambio lingua istantaneo dalle impostazioni dell'app.
-- **Rotella Multifunzione (Knob Studio):** rimappatura software su Windows (Media, Scroll, Zoom, Undo/Redo, Schede Browser, Timeline o azioni personalizzate per Orario / Antiorario / Pressione) + pulsante rapido per disattivare lo standby wireless e avere la rotella sempre pronta.
-- **Tastiera & Profili:** timer standby wireless, debounce (`1–5`), blocco `Win` / `Alt+F4` / `Alt+Tab`, `Fn Toggle` e salvataggio profili locali.
+- **Automatic USB-C & 2.4 GHz Detection:** Works over both wired USB-C (`0C45:8009` / `0C45:800A`) and the 2.4 GHz wireless receiver (`0C45:FDFD`), with live battery level readout and standby detection.
+- **20 Built-in RGB Effects:** Live animated virtual keyboard preview, custom color picker & quick swatches, Rainbow mode, brightness (`0–5`), speed (`0–5`), direction, and instant live apply.
+- **Per-Key RGB Editor:** Interactive 1:1 81-key layout with drag-to-paint brush, eraser, eyedropper, fill bucket, quick zone selection (`WASD`, `Arrows`, `F1–F12`, `Numbers`, `Modifiers`), and 8 ready-made presets.
+- **0.85" TFT Screen Studio (`128×128` RGB565):**
+  - Upload **static images (PNG, JPG, WebP, BMP)** and **animated GIFs** (up to 140 frames) with cover/contain/stretch fit, brightness, contrast, speed multiplier, and live 128×128 preview.
+  - **7 Built-in Procedural Animations:** Matrix, Plasma, Synthwave, Fire, Equalizer, Radar, and Neon Rings.
+  - **Animated Text / Banner** with automatic marquee scrolling.
+  - **16×16 Pixel Art Editor** with mirror drawing mode.
+  - **1-Click Hardware Clock Sync** from your PC's date & time.
+- **Multifunction Rotary Knob Studio:**
+  - Windows software remapping (Media, Page Scroll, Zoom, Undo/Redo, Browser Tabs, Timeline, or 21 custom actions independently for Clockwise / Counter-Clockwise / Press).
+  - Quick 1-click **"Disable Standby (Knob Always Ready)"** button so turning the knob always responds on the first click.
+- **System Tray, Auto-Start & Local Profiles:**
+  - Bilingual UI (**English / Italiano**) switchable from Settings.
+  - Wireless standby timer, hardware debounce level (`1–5`), Gaming locks (`Win` / `Alt+F4` / `Alt+Tab`), `Fn Toggle`, and saved local profiles.
+  - Windows **System Tray** icon + optional **Start automatically with Windows** in background mode.
 
 ---
 
-## Avvio e Installazione
+## Download & Installation
 
-### Windows (zero terminale visibile)
-1. **Installazione Permanente (`Setup.exe`, consigliata):** scarica **`AK820-Studio-Windows-Setup.exe`** dalla pagina [Releases](../../releases) — installa l'app in `%LOCALAPPDATA%\Programs\AK820 Studio` (senza diritti di amministratore), aggiunge Menu Start, Desktop, voce in *App installate / Disinstalla*, **System Tray** e opzione **Avvia automaticamente con Windows in background**. *(In locale puoi anche usare `windows\Installa_Permanente_Windows.bat`.)*
-2. **Versione Portable (`.exe`):** scarica `AK820-Studio-Windows-Portable.exe` dalla pagina [Releases](../../releases) (o compilala in 1 clic con `windows\Build_Portable_EXE.bat`) e fai doppio clic — **nessuna installazione, nessuna finestra terminale, non richiede Python**.
-3. **Da sorgente (Python 3.10+):**
-   - Doppio clic su **`Avvia AK820 Studio.vbs`** (avvio silenzioso senza console).
-   - Dipendenze: solo `pip install Pillow` (il backend HID usa le DLL native di Windows `hid.dll` / `setupapi.dll`).
+Pre-built binaries for all platforms are available on the **[Releases](https://github.com/DanieleDituri/ak820-studio/releases)** page.
 
-### Linux (nativo `/dev/hidraw*`, zero dipendenze C)
-```bash
-git clone https://github.com/DanieleDituri/ak820-studio.git
-cd ak820-studio
-chmod +x linux/install-linux.sh linux/avvia-linux.sh
-./linux/install-linux.sh
-```
-Lo script installa automaticamente:
-- la regola `udev` (`linux/70-ajazz-ak820.rules`) per accedere alla tastiera senza `sudo` *(scollega e ricollega la tastiera dopo l'installazione)*;
-- `Pillow` in un ambiente virtuale locale `.venv` se mancante;
-- la voce **AK820 Studio** nel menu applicazioni.
+### Windows (zero console window)
+1. **Permanent Installer (`Setup.exe`, recommended):**
+   Download **`AK820-Studio-Windows-Setup.exe`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases). Installs into `%LOCALAPPDATA%\Programs\AK820 Studio` (no admin rights required), adds Start Menu & Desktop shortcuts, Windows *Installed Apps* uninstaller, System Tray support, and optional auto-start with Windows.
+   *(From source, you can also run `windows\Installa_Permanente_Windows.bat`.)*
+2. **Portable `.exe`:**
+   Download **`AK820-Studio-Windows-Portable.exe`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases) and double-click — no installation, no Python required, no terminal window.
+3. **From source (Python 3.10+):**
+   ```powershell
+   pip install Pillow
+   ```
+   Double-click **`Avvia AK820 Studio.vbs`** (silent launch with no console).
 
-Oppure avvia manualmente con `./linux/avvia-linux.sh`.
+### Linux (native `/dev/hidraw*`, zero C dependencies)
+1. **From source (recommended):**
+   ```bash
+   git clone https://github.com/DanieleDituri/ak820-studio.git
+   cd ak820-studio
+   chmod +x linux/install-linux.sh linux/avvia-linux.sh
+   ./linux/install-linux.sh
+   ```
+   The installer automatically sets up the `udev` rule (`linux/70-ajazz-ak820.rules`) for non-root access, installs Pillow via your system package manager (`apt`/`dnf`/`pacman` or `venv`), and creates an **AK820 Studio** application menu entry. Unplug and replug the keyboard/dongle afterwards.
+2. **Portable archive:** Download **`AK820-Studio-Linux-Portable.tar.gz`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases) and copy `70-ajazz-ak820.rules` to `/etc/udev/rules.d/`.
 
 ### macOS (Apple Silicon & Intel)
-1. Clona o scarica il repository.
-2. Fai doppio clic su **`macos/Avvia AK820 Studio.command`** (alla prima apertura crea automaticamente `.venv` e installa `Pillow` e `hidapi`), oppure esegui **`macos/Crea App macOS.command`** per creare l'app nativa **`AK820 Studio.app`**.
-3. Alla prima apertura concedi il permesso **Monitoraggio input** (*Impostazioni di Sistema → Privacy e Sicurezza → Monitoraggio input*).
-
-*(In alternativa, scarica `AK820-Studio-macOS.zip` dalla sezione Releases.)*
+1. **Pre-built `.app`:** Download **`AK820-Studio-macOS.zip`** from [Releases](https://github.com/DanieleDituri/ak820-studio/releases), extract `AK820 Studio.app`, and move it to `/Applications`.
+2. **From source:** Double-click **`macos/Avvia AK820 Studio.command`** (auto-creates `.venv` with `Pillow` and `hidapi`), or run **`macos/Crea App macOS.command`** to build a native `AK820 Studio.app` bundle.
+3. On first launch, grant **Input Monitoring** permission (*System Settings → Privacy & Security → Input Monitoring*).
 
 ---
 
-## Note utili su 2.4 GHz vs Cavo USB-C
-- In modalità **2.4 GHz**, se la tastiera è in risparmio energetico, premi un tasto qualsiasi per svegliarla prima di applicare modifiche.
-- Effetti RGB, orologio e impostazioni sono istantanei sia via USB sia via 2.4 GHz.
-- Per caricare **GIF lunghe sullo schermino** (o se la tua revisione firmware limita l'upload schermo wireless), collegare il **cavo USB-C** rende il trasferimento circa 10× più veloce e sempre affidabile.
-- In modalità **Bluetooth** il firmware della AK820 Pro non espone interfacce di configurazione.
+## Persistence & Storage
+- **Keyboard onboard flash:** RGB effects, per-key colors, TFT screen images/GIFs, clock, standby timer, debounce, and gaming locks are stored directly inside the keyboard's flash memory and persist across reboots and other PCs.
+- **App settings & profiles (`user_state.json`):** Saved beside the `.exe` in portable mode, or in your OS config folder when installed permanently:
+  - Windows: `%APPDATA%\AK820 Studio\user_state.json`
+  - Linux: `~/.config/ak820-studio/user_state.json`
+  - macOS: `~/Library/Application Support/AK820 Studio/user_state.json`
 
-## Licenza
-MIT License — vedi [LICENSE](LICENSE).
+## Wireless (2.4 GHz) vs USB-C Notes
+- In **2.4 GHz** mode, if the keyboard enters sleep, press any key to wake it before sending commands (the top status bar indicates standby).
+- RGB effects, clock sync, and system settings apply instantly over both USB-C and 2.4 GHz.
+- For **long animated GIFs** on the TFT screen (or if your firmware revision restricts wireless screen uploads), plugging in the **USB-C cable** is ~10× faster and completely reliable.
+- **Bluetooth** mode does not expose a vendor configuration interface on the stock AK820 Pro firmware.
+
+## License
+MIT License — see [LICENSE](LICENSE).
